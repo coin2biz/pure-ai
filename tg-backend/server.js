@@ -151,7 +151,7 @@ bot.onText(/\/referral/, async (msg) => {
   bot.sendMessage(msg.chat.id, "🔗 Your link:\n" + link + "\n\nEarn 50 PURE per referral!");
 });bot.onText(/\/top/, async (msg) => {
   let top = await User.find().sort({balance:-1}).limit(20);
-  let t = "🏆 TOP 20 PURE HOLDERS 🏆\n\n";
+  let t = "🏆 TOP 10 PURE HOLDERS 🏆\n\n";
   for(let i=0;i<top.length;i++){
     t += (i+1) + ". User " + String(top[i].userId).slice(-4) + " - " + top[i].balance + " PURE\n";
   }
