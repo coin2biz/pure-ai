@@ -2,7 +2,6 @@ const express = require('express');
 const TelegramBot = require('node-telegram-bot-api');
 const mongoose = require('mongoose');
 require('dotenv').config();
-const { checkBattleEligibility, calculateBattleSettlement, calculateCardUpgrade } = require("./battleLogic.js");
 
 const app = express();
 const token = process.env.BOT_TOKEN;
@@ -264,19 +263,4 @@ bot.onText(/^(UQ|EQ|0Q)[A-Za-z0-9-_]+$/, async (msg) => {
 
 bot.on('polling_error', (e) => console.log(e));
 app.get('/', (req, res) => res.send('PURE AI Bot Running - Permanent DB!'));
-// Battle APIs
-app.post("/api/battle/check", (req, res) => {
-  const result = checkBattleEligibility(req.body);
-  res.json(result);
-});
-
-app.post("/api/battle/settle", (req, res) => {
-  const result = calculateBattleSettlement(req.body.tierKey);
-  res.json(result);
-});
-
-app.post("/api/battle/upgrade", (req, res) => {
-  const result = calculateCardUpgrade(req.body.currentLevel);
-  res.json(result);
-});
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
