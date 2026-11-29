@@ -105,23 +105,6 @@ bot.onText(/\/card/, async (msg) => {
   }
 });
 
-bot.onText(/\/live market/, (msg) => {
-  const chatId = msg.chat.id;
-  bot.sendMessage(chatId, `🚀 PURE MARKET LIVE
-
-💰 Price: 1 PURE = 0.0002 TON
-📈 Listing Price: 1 PURE = 0.004 TON
-
-📦 PACKS:
-0.5 TON =250 PURE
-Max: 0.5 TON per user
-
-💳 contact Address:
-EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf
-
-✅ After payment, post Screenshot in Official Group.
-👥 Official Group: https://t.me/pureaiofficial`);
-});
 bot.onText(/\/mine/, async (msg) => {
   let user = await getUser(msg.from.id);
   let now = Date.now();
