@@ -117,6 +117,7 @@ bot.onText(/\/price/, async (msg) => {
       "💎 PURE Live Price\n\n" +
       "💵 USDT: $" + p.priceUsd + "\n" +
       "💎 GRAM: " + p.priceNative + " GRAM\n" +
+      "📊 Total Market Cap: $" + p.marketCap + "\n" +
       "Buy: https://dedust.io/swap/TON/" + PURE
     );
   } catch (e) {
