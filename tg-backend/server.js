@@ -59,7 +59,7 @@ bot.onText(/\/start(?: (.+))?/, async (msg, match) => {
     "Welcome to PURE AI Token! 🚀\n\n" +
     "💎 Mine, Refer, Earn. Web3 Revolution!\n\n" +
     "/mine - Mine 30 PURE\n" +
-    "/premarket - 🚀 Pre-Market LIVE\n" +
+    "/Live market - 🚀 Pre-Market LIVE\n" +
     "/stats - Total Miners Live Stats\n" +
     "/balance - Check balance\n" +
     "/referral - Get your link\n" +
@@ -105,23 +105,19 @@ bot.onText(/\/card/, async (msg) => {
   }
 });
 
-bot.onText(/\/premarket/, (msg) => {
+bot.onText(/\/live market/, (msg) => {
   const chatId = msg.chat.id;
   bot.sendMessage(chatId, `🚀 PURE PRE-MARKET LIVE
 
-💰 Price: 1 PURE = 0.002 TON
+💰 Price: 1 PURE = 0.0002 TON
 📈 Listing Price: 1 PURE = 0.004 TON
 
 📦 PACKS:
 0.5 TON =250 PURE
-1 TON = 500 PURE
-2 TON = 1000 PURE
-3 TON = 1500 PURE
-4 TON = 2000 PURE
-Max: 4 TON per user
+Max: 0.5 TON per user
 
-💳 Pay to this Address:
-UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V
+💳 contact Address:
+EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf
 
 ✅ After payment, post Screenshot in Official Group.
 👥 Official Group: https://t.me/pureaiofficial`);
