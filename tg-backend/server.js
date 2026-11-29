@@ -59,7 +59,7 @@ bot.onText(/\/start(?: (.+))?/, async (msg, match) => {
     "Welcome to PURE AI Token! 🚀\n\n" +
     "💎 Mine, Refer, Earn. Web3 Revolution!\n\n" +
     "/mine - Mine 30 PURE\n" +
-    "/Live market - 🚀 Pre-Market LIVE\n" +
+    "/Live market - 🚀 Market LIVE\n" +
     "/stats - Total Miners Live Stats\n" +
     "/balance - Check balance\n" +
     "/referral - Get your link\n" +
@@ -107,7 +107,7 @@ bot.onText(/\/card/, async (msg) => {
 
 bot.onText(/\/live market/, (msg) => {
   const chatId = msg.chat.id;
-  bot.sendMessage(chatId, `🚀 PURE PRE-MARKET LIVE
+  bot.sendMessage(chatId, `🚀 PURE MARKET LIVE
 
 💰 Price: 1 PURE = 0.0002 TON
 📈 Listing Price: 1 PURE = 0.004 TON
