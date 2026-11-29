@@ -59,7 +59,7 @@ bot.onText(/\/start(?: (.+))?/, async (msg, match) => {
     "Welcome to PURE AI Token! 🚀\n\n" +
     "💎 Mine, Refer, Earn. Web3 Revolution!\n\n" +
     "/mine - Mine 30 PURE\n" +
-    "/Live market - 🚀 Market LIVE\n" +
+    "/Price market - 🚀 Market LIVE\n" +
     "/stats - Total Miners Live Stats\n" +
     "/balance - Check balance\n" +
     "/referral - Get your link\n" +
@@ -102,6 +102,27 @@ bot.onText(/\/card/, async (msg) => {
   } catch (e) {
     console.log("CARD ERROR:", e.message);
     return bot.sendMessage(msg.chat.id, "Card anuppa mudiyala pa, thirumba try pannunga pa.");
+  }
+});
+const PURE_ADDRESS = "EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf";
+
+bot.onText(/\/price/, async (msg) => {
+  try {
+    const res = await fetch(`https://tonapi.io/v2/rates?tokens=${PURE_ADDRESS}&currencies=ton,usd`);
+    const data = await res.json();
+    const rates = data.rates[PURE_ADDRESS].prices;
+    
+    let priceUsd = rates.USD;
+    let priceTon = rates.TON;
+
+    bot.sendMessage(msg.chat.id,
+      `💎 PURE Live Price\n\n` +
+      `💵 $${priceUsd}\n` +
+      `💎 ${priceTon} TON\n\n` +
+      `Buy: https://dedust.io/swap/TON/${PURE_ADDRESS}`
+    );
+  } catch (e) {
+    bot.sendMessage(msg.chat.id, "Price eduka mudiyala da, konja neram kalichu try pannu da");
   }
 });
 
