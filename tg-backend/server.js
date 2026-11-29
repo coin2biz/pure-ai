@@ -104,25 +104,25 @@ bot.onText(/\/card/, async (msg) => {
     return bot.sendMessage(msg.chat.id, "Card anuppa mudiyala pa, thirumba try pannunga pa.");
   }
 });
-const PURE_ADDRESS = "EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf";
+const PURE = "EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf";
 
 bot.onText(/\/price/, async (msg) => {
   try {
-    const res = await fetch(`https://tonapi.io/v2/rates?tokens=${PURE_ADDRESS}&currencies=ton,usd`);
-    const data = await res.json();
-    const rates = data.rates[PURE_ADDRESS].prices;
-    
-    let priceUsd = rates.USD;
-    let priceTon = rates.TON;
+    const r = await fetch(
+      "https://api.dexscreener.com/latest/dex/tokens/" + PURE
+    );
+    const d = await r.json();
+    const p = d.pairs[0];
 
     bot.sendMessage(msg.chat.id,
-      `💎 PURE Live Price\n\n` +
-      `💵 $${priceUsd}\n` +
-      `💎 ${priceTon} TON\n\n` +
-      `Buy: https://dedust.io/swap/TON/${PURE_ADDRESS}`
+      "💎 PURE Live Price\n\n" +
+      "💵 USDT: $" + p.priceUsd + "\n" +
+      "💎 GRAM: " + p.priceNative + " GRAM\n" +
+      "💧 Liquidity: $" + p.liquidity.usd + "\n\n" +
+      "Buy: https://dedust.io/swap/TON/" + PURE
     );
   } catch (e) {
-    bot.sendMessage(msg.chat.id, "Price eduka mudiyala da, konja neram kalichu try pannu da");
+    bot.sendMessage(msg.chat.id, "Price varala da");
   }
 });
 
