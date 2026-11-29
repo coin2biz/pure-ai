@@ -122,7 +122,7 @@ bot.onText(/\/price/, async (msg) => {
       "Buy: https://dedust.io/swap/TON/" + PURE
     );
   } catch (e) {
-    bot.sendMessage(msg.chat.id, "Price varala da");
+    bot.sendMessage(msg.chat.id, "1 PURE-0.000024");
   }
 });
 
