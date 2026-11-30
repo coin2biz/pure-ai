@@ -111,6 +111,11 @@ bot.onText(/\/price/, async (msg) => {
       "https://api.dexscreener.com/latest/dex/tokens/" + PURE
     );
     const d = await r.json();
+
+    if (!d.pairs || d.pairs.length === 0) {
+      return bot.sendMessage(msg.chat.id, "❌ DexScreener la pair kedaikala, 1 min kalichu try pannunga");
+    }
+
     const p = d.pairs[0];
 
     bot.sendMessage(msg.chat.id,
@@ -121,7 +126,8 @@ bot.onText(/\/price/, async (msg) => {
       "Buy: https://dedust.io/swap/TON/" + PURE
     );
   } catch (e) {
-    bot.sendMessage(msg.chat.id, "1 PURE-0.000024");
+    console.log("PRICE ERROR:", e.message);
+    bot.sendMessage(msg.chat.id, "❌ Error: " + e.message);
   }
 });
 
