@@ -58,7 +58,7 @@ bot.onText(/\/start(?: (.+))?/, async (msg, match) => {
   bot.sendMessage(chatId,
     "Welcome to PURE AI Token! 🚀\n\n" +
     "💎 Mine, Refer, Earn. Web3 Revolution!\n\n" +
-    "/mine - Mine 30 PURE\n" +
+    "/mine - Mine 50 PURE\n" +
     "/stats - Total Miners Live Stats\n" +
     "/balance - Check balance\n" +
     "/referral - Get your link\n" +
@@ -129,13 +129,13 @@ bot.onText(/\/mine/, async (msg) => {
   let user = await getUser(msg.from.id);
   let now = Date.now();
   if (user.lastMine && now - user.lastMine < 43200000) {
-    return bot.sendMessage(msg.chat.id, "⏳ Wait 4 hour to mine again! you got 30 PURE");
+    return bot.sendMessage(msg.chat.id, "⏳ Wait 4 hour to mine again! you got 50 PURE");
   }
   user.lastMine = now;
-  user.balance += 30;
-  user.mined += 30;
+  user.balance += 50;
+  user.mined += 50;
   await user.save();
-  bot.sendMessage(msg.chat.id, "⛏️ Mined 30 PURE! Balance: " + user.balance);
+  bot.sendMessage(msg.chat.id, "⛏️ Mined 50 PURE! Balance: " + user.balance);
 });
 
 bot.onText(/\/balance/, async (msg) => {
@@ -160,7 +160,7 @@ bot.onText(/\/stats/, async (msg) => {
   let totalMiners = await User.countDocuments();
   let totalMinedData = await User.aggregate([{ $group: { _id: null, total: { $sum: "$mined" } } }]);
   let totalMined = totalMinedData.length > 0 ? totalMinedData[0].total : 0;
-  bot.sendMessage(msg.chat.id, `📊 PURE AI TOKEN - Live Stats\n\n👥 Total Miners: ${totalMiners.toLocaleString()}\n⛏️ Total Mined: ${totalMined.toLocaleString()} PURE\n💎 Join & Mine 30 PURE Every 4 hours!`);
+  bot.sendMessage(msg.chat.id, `📊 PURE AI TOKEN - Live Stats\n\n👥 Total Miners: ${totalMiners.toLocaleString()}\n⛏️ Total Mined: ${totalMined.toLocaleString()} PURE\n💎 Join & Mine 50 PURE Every 4 hours!`);
 });
 bot.onText(/\/daily/, async (msg) => {
   try {
