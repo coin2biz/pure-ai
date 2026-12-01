@@ -153,12 +153,7 @@ bot.onText(/\/price/, async (msg) => {
       "💎 GRAM: " + p.priceNative + " GRAM\n" +
       "📊 Total Market Cap: $" + p.marketCap + "\n" +
       "Buy: https://dedust.io/swap/TON/" + PURE
-    );
-  } catch (e) {
-    console.log("PRICE ERROR:", e.message);
-    bot.sendMessage(msg.chat.id, "❌ Error: " + e.message);
-  }
-});
+ );
 
 bot.onText(/\/mine/, async (msg) => {
   let user = await getUser(msg.from.id);
@@ -178,24 +173,15 @@ bot.onText(/\/balance/, async (msg) => {
   bot.sendMessage(msg.chat.id, "💰 Balance: " + u.balance + " PURE\nMined: " + u.mined + "\nReferrals: " + u.referrals);
 });
 
-bot.onText(/\/watch/, (msg) => {
-  const chatId = msg.chat.id;
-  const userId = msg.from.id;
-  bot.sendMessage(chatId, "🎬 Click below to Watch Ad & Earn 10 PURE", {
-    reply_markup: {
-      inline_keyboard: [[
-        { text: "▶️ Watch Ad - Earn 10 PURE", web_app: { url: "https://pure-up32.onrender.com/watch.html?userId=" + userId } }
-      ]]
-    }
-  });
-});
-
 bot.onText(/\/referral/, async (msg) => {
   let userId = msg.from.id;
   await getUser(userId);
   let link = "https://t.me/pureaitoken_bot?start=" + userId;
   bot.sendMessage(msg.chat.id, "🔗 Your link:\n" + link + "\n\nEarn 50 PURE per referral!");
-});bot.onText(/\/top/, async (msg) => {
+  
+});
+
+bot.onText(/\/top/, async (msg) => {
   let top = await User.find().sort({balance:-1}).limit(10);
   let t = "🏆 TOP 10 PURE HOLDERS 🏆\n\n";
   for(let i=0;i<top.length;i++){
