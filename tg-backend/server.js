@@ -7,7 +7,19 @@ const app = express();
 app.use(express.static(__dirname));
 const token = process.env.BOT_TOKEN;
 const bot = new TelegramBot(token, { polling: true });
-
+// ===== MINER MINI APP API =====
+app.get('/api/balance', async (req, res) => {
+  try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine }); } catch(e){ res.json({ balance: 0 }); }
+});
+app.get('/api/mine', async (req, res) => {
+  try {
+    let user = await getUser(req.query.userId); let now = Date.now();
+    if (user.lastMine && now - user.lastMine < 43200000) { let left = Math.ceil((43200000 - (now - user.lastMine)) / 3600000); return res.json({ ok: false, msg: "Wait " + left + "h to mine again" }); }
+    user.lastMine = now; user.balance += 50; user.mined += 50; await user.save();
+    res.json({ ok: true, balance: user.balance });
+  } catch(e){ res.json({ ok: false }); }
+});
+                                                              
 console.log("Bot started @pureaitoken");
 app.get('/reward', async (req, res) => {
   try {
