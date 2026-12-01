@@ -3,23 +3,50 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-body{background:#000;color:#fff;font-family:Arial;text-align:center;margin:0;padding:20px;}
-.top{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:bold;}
-.top span{color:#FFD700;}
-.miner{width:220px;height:220px;background:transparent;border:none;box-shadow:none;display:flex;align-items:center;justify-content:center;margin:40px auto;}
-.miner img{width:220px;height:220px;border-radius:50%;object-fit:cover;}
-.balance{font-size:32px;font-weight:bold;margin:10px;}
-button{background:#FFD700;border:none;padding:15px 30px;border-radius:25px;font-weight:bold;font-size:18px;margin-top:20px;}
+body{background:#000;color:#fff;font-family:Arial;margin:0;padding-bottom:80px;text-align:center;}
+.top{display:flex;justify-content:space-between;padding:15px;font-weight:bold;}
+.top img{width:32px;height:32px;border-radius:50%;vertical-align:middle;}
+.miner{margin:30px auto;}
+.miner img{width:180px;height:180px;border-radius:50%;}
+.page{display:none;padding:20px;}
+.page.active{display:block;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #333;}
+.nav div{font-size:12px;color:#aaa;cursor:pointer;}
+.nav div.active{color:#FFD700;}
+.nav b{display:block;font-size:22px;}
+button{background:#FFD700;border:none;padding:12px 30px;border-radius:25px;font-weight:bold;}
 </style>
 </head>
 <body>
-<div class="top"><span style="display:flex;align-items:center;gap:8px;"><img src="https://iili.io/n4wIvrx.png" style="width:36px;height:36px;border-radius:50%;"> PURE MINER</span><span>0 PURE</span></div>
 
-<div class="balance">0 PURE</div>
-<div style="color:#aaa;">Balance</div>
+<div class="top"><span><img src="https://iili.io/n4wIvrx.png"> PURE MINER</span><span>0 PURE</span></div>
 
+<div id="mine" class="page active">
+<h2>0 PURE</h2>
 <div class="miner"><img src="https://iili.io/n4wIvrx.png"></div>
+<button>CLAIM</button>
+</div>
 
-<button>START MINING ⛏️</button>
+<div id="tasks" class="page"><h2>Tasks</h2><p>Join Telegram - Get 100 PURE</p><button>CLAIM</button></div>
+<div id="miners" class="page"><h2>Miners</h2><p>Upgrade Miner</p><button>UPGRADE</button></div>
+<div id="friends" class="page"><h2>Friends</h2><p>Invite Friends</p><button>INVITE</button></div>
+<div id="profile" class="page"><h2>Profile</h2><p>Wallet: UQD5...0V52</p><button>CONNECT WALLET</button></div>
+
+<div class="nav">
+<div class="active" onclick="show('mine',this)"><b>⛏️</b>Mine</div>
+<div onclick="show('tasks',this)"><b>📋</b>Tasks</div>
+<div onclick="show('miners',this)"><b>⚡</b>Miners</div>
+<div onclick="show('friends',this)"><b>👥</b>Friends</div>
+<div onclick="show('profile',this)"><b>👤</b>Profile</div>
+</div>
+
+<script>
+function show(id,el){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active'));
+el.classList.add('active');
+}
+</script>
 </body>
 </html>
