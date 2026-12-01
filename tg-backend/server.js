@@ -8,6 +8,22 @@ const token = process.env.BOT_TOKEN;
 const bot = new TelegramBot(token, { polling: true });
 
 console.log("Bot started @pureaitoken");
+app.get('/reward', async (req, res) => {
+  try {
+    const userId = req.query.userId;
+    if (!userId) return res.send("No user");
+    let user = await getUser(userId);
+    user.balance += 10;
+    await user.save();
+    try {
+      bot.sendMessage(userId, "Ad Completed! +10 PURE added!\n/balance - Check balance");
+    } catch (e) {}
+    res.send("OK");
+  } catch (e) {
+    console.log("Reward Error", e.message);
+    res.send("Error");
+  }
+});
 
 // PERMANENT DATABASE - MongoDB
 mongoose.connect(process.env.MONGODB_URI)
