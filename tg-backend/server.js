@@ -166,12 +166,13 @@ bot.onText(/\/balance/, async (msg) => {
   bot.sendMessage(msg.chat.id, "💰 Balance: " + u.balance + " PURE\nMined: " + u.mined + "\nReferrals: " + u.referrals);
 });
 
-bot.onText(/\/watch/, async (msg) => {
+bot.onText(/\/watch/, (msg) => {
+  const chatId = msg.chat.id;
   const userId = msg.from.id;
-  bot.sendMessage(msg.chat.id, "Watch Ad & Earn 10 PURE", {
+  bot.sendMessage(chatId, "🎬 Click below to Watch Ad & Earn 10 PURE", {
     reply_markup: {
       inline_keyboard: [[
-        { text: "Watch Ad - Earn 10 PURE", url: "https://t.me/pureaitoken_bot?start=watch_" + userId }
+        { text: "▶️ Watch Ad - Earn 10 PURE", web_app: { url: "https://pure-up32.onrender.com/watch.html?userId=" + userId } }
       ]]
     }
   });
