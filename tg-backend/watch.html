@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch Ad - Earn PURE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<style>
+body { background:#0f0f0f; color:white; font-family:Arial; text-align:center; padding:30px; }
+button { background:#00ff88; border:none; padding:15px 30px; font-size:18px; font-weight:bold; border-radius:10px; cursor:pointer; }
+</style>
+</head>
+<body>
+<h2>🎬 Watch Ad & Earn 10 PURE</h2>
+<p id="status">Ad loading... Click below</p>
+<button id="watchBtn">▶️ Watch Ad</button>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+const urlParams = new URLSearchParams(window.location.search);
+const userId = urlParams.get('userId');
+
+const AdController = window.Adsgram.init({ blockId: "62898" });
+
+document.getElementById('watchBtn').onclick = async () => {
+  document.getElementById('status').innerText = "Loading Ad...";
+  try {
+    const result = await AdController.show();
+    if (result.done) {
+      document.getElementById('status').innerText = "✅ Ad Watched! Claiming 10 PURE...";
+      // Call Reward URL
+      await fetch(`https://pure-up32.onrender.com/reward?userId=${userId}`);
+      document.getElementById('status').innerText = "🎉 10 PURE Added! Go back to Bot & check /balance";
+    } else {
+      document.getElementById('status').innerText = "❌ Ad not finished. Try again.";
+    }
+  } catch(e) {
+    document.getElementById('status').innerText = "Error: " + e.message;
+  }
+};
+</script>
+</body>
+  </html>
