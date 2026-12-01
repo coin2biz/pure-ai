@@ -1,91 +1,787 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#000;color:#fff;padding-bottom:150px}
-.top{padding:15px;display:flex;justify-content:space-between;align-items:center}
-.lvl{background:#222;border:1px solid gold;padding:3px 10px;border-radius:20px;font-size:12px}
-.online{color:#00ff88;font-size:12px;font-weight:bold}
-.wallet{font-size:12px;color:#aaa;text-align:right}
-.assets{text-align:center;margin-top:10px}
-.assets small{color:gold;letter-spacing:3px;font-size:12px}
-.balance-box{border:2px solid gold;border-radius:30px;padding:10px 20px;display:inline-block;margin:8px 0;font-size:28px;font-weight:bold;background:#111}
-.pending{background:#003300;color:#00ff88;padding:8px 20px;border-radius:20px;display:inline-block;font-weight:bold;font-size:20px}
-.coin-wrap{text-align:center;margin:20px 0}
-.coin{width:220px;height:220px;border-radius:50%;border:5px solid gold;box-shadow:0 0 40px gold;object-fit:cover}
-.energy{width:80%;margin:10px auto;background:#333;height:22px;border-radius:20px;border:1px solid gold;overflow:hidden}
-.energy-fill{height:100%;background:linear-gradient(90deg,gold,#ffaa00);width:100%}
-.claim-btn{position:fixed;bottom:75px;left:7%;width:86%;padding:18px;background:linear-gradient(180deg,#ffe27a,#d4a017);border:none;border-radius:30px;font-size:26px;font-weight:900;color:#3a2a00;z-index:10}
-.page{display:none;padding:10px 15px}
-.page.active{display:block}
-.card{background:#1a1a1a;border:1px solid #333;padding:15px;border-radius:15px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
-.card button{background:gold;border:none;padding:8px 18px;border-radius:20px;font-weight:bold}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #333;z-index:20}
-.nav div{text-align:center;font-size:12px;color:#888}
-.nav div.active{color:gold}
-.nav b{display:block;font-size:22px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PURE AI TOKEN — Mining Mini App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #07080c;
+      --bg-elevated: #10131c;
+      --bg-card: rgba(20, 24, 36, 0.85);
+      --bg-card-hover: rgba(28, 34, 50, 0.95);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(245, 196, 67, 0.35);
+      --gold-bright: #ffd966;
+      --gold: #eab308;
+      --gold-deep: #b47b06;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-text: #34d399;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --shadow-gold: 0 0 36px rgba(234, 179, 8, 0.24);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(234, 179, 8, 0.14) 0%, transparent 52%),
+        radial-gradient(circle at 85% 25%, rgba(37, 99, 235, 0.10) 0%, transparent 45%),
+        var(--bg-primary);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(152px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: rgba(7, 8, 12, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .user-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .user-id {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lvl-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid var(--border-gold);
+    }
+
+    .online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--emerald-text);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    .wallet-wrap {
+      flex-shrink: 0;
+    }
+
+    /* Pages */
+    .page {
+      display: none;
+      padding: 16px;
+      max-width: 520px;
+      margin: 0 auto;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Assets Display */
+    .assets {
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .assets-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 10px;
+    }
+
+    .balance-box {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(180deg, rgba(25, 29, 44, 0.95), rgba(13, 16, 25, 0.95));
+      border: 1.5px solid var(--border-gold);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .balance-amount {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .balance-ticker {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--gold-bright);
+    }
+
+    .pending-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .pending {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--emerald-text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Interactive Coin Core */
+    .coin-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 22px auto 18px;
+      width: 224px;
+      height: 224px;
+    }
+
+    .coin-glow {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234, 179, 8, 0.32) 0%, transparent 72%);
+      filter: blur(12px);
+      pointer-events: none;
+    }
+
+    .coin {
+      position: relative;
+      width: 204px;
+      height: 204px;
+      border-radius: 50%;
+      border: 4px solid var(--gold);
+      box-shadow: var(--shadow-gold), inset 0 0 18px rgba(0, 0, 0, 0.5);
+      object-fit: cover;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+
+    .coin:active {
+      transform: scale(0.95);
+    }
+
+    /* Energy Meter */
+    .energy-panel {
+      max-width: 360px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .energy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .energy-status {
+      color: var(--emerald-text);
+      font-weight: 700;
+    }
+
+    .energy {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      height: 10px;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .energy-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-bright));
+      transition: width 0.3s ease;
+    }
+
+    /* Fixed Claim CTA */
+    .cta-dock {
+      position: fixed;
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      left: 0;
+      right: 0;
+      padding: 8px 16px 10px;
+      background: linear-gradient(180deg, rgba(7, 8, 12, 0) 0%, rgba(7, 8, 12, 0.92) 45%, rgba(7, 8, 12, 0.98) 100%);
+      z-index: 12;
+    }
+
+    .claim-btn {
+      display: block;
+      width: 100%;
+      max-width: 488px;
+      margin: 0 auto;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffe385 0%, #eab308 55%, #c58907 100%);
+      color: #1f1500;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .claim-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .claim-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Secondary Pages */
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: -0.2px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--emerald-text);
+      font-weight: 600;
+    }
+
+    .card-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .action-btn {
+      flex-shrink: 0;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-gold);
+      background: linear-gradient(180deg, #ffe07d, #eab308);
+      color: #1f1500;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .action-btn.done,
+    .action-btn:disabled {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--emerald-text);
+      cursor: default;
+    }
+
+    /* Bottom Navigation */
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: rgba(10, 12, 19, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle);
+      z-index: 20;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-item b {
+      font-size: 18px;
+      line-height: 1.1;
+      font-weight: normal;
+    }
+
+    .nav-item.active {
+      color: var(--gold-bright);
+      background: rgba(234, 179, 8, 0.1);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(18, 22, 34, 0.96);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
 <body>
 
-<div class="top">
-<div><b id="userName">ID: ...</b><br><span class="lvl">👑 Lvl 1</span> <span class="online">● ONLINE</span></div>
-<div class="wallet"><div id="ton-connect"></div></div>
-</div>
+  <div id="toast" class="toast"></div>
 
-<div id="mine" class="page active">
-<div class="assets"><small>✦ ASSETS ✦</small><br><div class="balance-box"><span id="bal">0.0000</span> | PURE</div><br><div class="pending">📈 +<span id="pending">20.4536</span> PURE</div></div>
-<div class="coin-wrap"><img class="coin" src="https://iili.io/n4wIvrx.png"></div>
-<div class="energy"><div class="energy-fill"></div></div>
-<p style="text-align:center;font-size:12px;color:#aaa">Mining... Ready to Claim</p>
-<button class="claim-btn" onclick="claim()">CLAIM</button>
-</div>
+  <header class="topbar">
+    <div class="user-meta">
+      <div id="userName" class="user-id mono">ID: ...</div>
+      <div class="status-row">
+        <span class="lvl-badge">👑 Lvl 1</span>
+        <span class="online-badge"><span class="pulse-dot"></span>ONLINE</span>
+      </div>
+    </div>
+    <div class="wallet-wrap">
+      <div id="ton-connect"></div>
+    </div>
+  </header>
 
-<div id="tasks" class="page"><h2>Tasks</h2><div class="card"><span>Join Telegram<br><small>+100 PURE</small></span><button onclick="doTask(this,100,'telegram')">START</button></div><div class="card"><span>Follow on X<br><small>+50 PURE</small></span><button onclick="doTask(this,50,'x')">START</button></div></div>
-<div id="miners" class="page"><h2>Miners</h2><div class="card"><span>Free Miner<br><small>10 PURE / Claim</small></span><button>ACTIVE</button></div></div>
-<div id="friends" class="page"><h2>Friends</h2><div class="card"><span>Invite Link</span><button onclick="copyLink()">COPY</button></div></div>
-<div id="profile" class="page"><h2>Profile</h2><div class="card"><span>Balance</span><b id="bal2">...</b></div><div class="card"><span>Telegram ID</span><b id="userId">...</b></div><div class="card"><span>Wallet</span><b id="wallet2">---</b></div></div>
+  <main id="mine" class="page active">
+    <div class="assets">
+      <div class="assets-label">✦ PURE ASSETS ✦</div>
+      <div>
+        <div class="balance-box">
+          <span id="bal" class="balance-amount mono">0.0000</span>
+          <span class="balance-ticker">PURE</span>
+        </div>
+      </div>
+      <div class="pending-row">
+        <div class="pending">
+          <span>📈 +<span id="pending" class="mono">20.4536</span> PURE</span>
+        </div>
+      </div>
+    </div>
 
-<div class="nav">
-<div class="active" onclick="show('mine',this)"><b>⚔️</b>Mine</div>
-<div onclick="show('tasks',this)"><b>💼</b>Tasks</div>
-<div onclick="show('miners',this)"><b>⚡</b>Miners</div>
-<div onclick="show('friends',this)"><b>👥</b>Friends</div>
-<div onclick="show('profile',this)"><b>👤</b>Profile</div>
-</div>
+    <div class="coin-wrap">
+      <div class="coin-glow"></div>
+      <img
+        class="coin"
+        src="https://iili.io/n4wIvrx.png"
+        alt="PURE AI Token"
+        onclick="tapBoost()"
+      />
+    </div>
 
-<script>
-const API = "https://pure-up32.onrender.com";
-const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
-const USER = tg.initDataUnsafe?.user;
-const USER_ID = USER?.id || 0;
-document.getElementById('userName').innerText = "ID: " + USER_ID;
-document.getElementById('userId').innerText = USER_ID;
+    <div class="energy-panel">
+      <div class="energy-header">
+        <span>24/7 Cloud Mining Node</span>
+        <span class="energy-status">Ready to Claim</span>
+      </div>
+      <div class="energy">
+        <div id="energyFill" class="energy-fill"></div>
+      </div>
+    </div>
 
-let bal=0;
-function update(){ document.getElementById('bal').innerText = bal.toFixed(4); document.getElementById('bal2').innerText = bal + ' PURE'; }
-async function loadBal(){ try{ let r=await fetch(API+'/api/balance?user_id='+USER_ID); let d=await r.json(); bal=d.balance||0; if(d.wallet){ document.getElementById('wallet2').innerText = d.wallet; } update(); }catch(e){ update(); } }
-function show(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active'));el.classList.add('active');}
-async function claim(){ let r=await fetch(API+'/api/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:USER_ID,amount:10})}); let d=await r.json(); bal=d.balance||bal; document.getElementById('pending').innerText='0.0000'; update(); }
-async function doTask(btn,amt,type){ let r=await fetch(API+'/api/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:USER_ID,task:type,amount:amt})}); let d=await r.json(); bal=d.balance||bal; update(); btn.innerText='DONE'; }
-function copyLink(){navigator.clipboard.writeText('https://t.me/PURE_Miner_Bot?start='+USER_ID);}
+    <div class="cta-dock">
+      <button id="claimBtn" class="claim-btn" onclick="claim()">CLAIM</button>
+    </div>
+  </main>
 
-const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-    manifestUrl: 'https://pure-up32.onrender.com/tonconnect-manifest.json',
-    buttonRootId: 'ton-connect'
-});
-tonConnectUI.onStatusChange(wallet => {
-    if(wallet){
-        let addr = wallet.account.address;
-        document.getElementById('wallet2').innerText = addr;
-        fetch(API+'/api/save-wallet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:USER_ID, wallet:addr})});
+  <section id="tasks" class="page">
+    <h2 class="section-title">Earn Tasks</h2>
+    <p class="section-sub">Complete community actions to boost your PURE balance.</p>
+
+    <div class="card">
+      <div class="card-info">
+        <span class="card-title">Join Telegram Community</span>
+        <span class="card-meta mono">+100 PURE</span>
+      </div>
+      <button class="action-btn" onclick="doTask(this, 100, 'telegram')">START</button>
+    </div>
+
+    <div class="card">
+      <div class="card-info">
+        <span class="card-title">Follow on X (Twitter)</span>
+        <span class="card-meta mono">+50 PURE</span>
+      </div>
+      <button class="action-btn" onclick="doTask(this, 50, 'x')">START</button>
+    </div>
+  </section>
+
+  <section id="miners" class="page">
+    <h2 class="section-title">Mining Rigs</h2>
+    <p class="section-sub">Active automated mining allocations on your account.</p>
+
+    <div class="card">
+      <div class="card-info">
+        <span class="card-title">Free Starter Miner</span>
+        <span class="card-meta mono">10 PURE / Claim</span>
+      </div>
+      <button class="action-btn done" disabled>ACTIVE</button>
+    </div>
+  </section>
+
+  <section id="friends" class="page">
+    <h2 class="section-title">Invite Friends</h2>
+    <p class="section-sub">Share your personal referral link to grow the PURE network.</p>
+
+    <div class="card">
+      <div class="card-info">
+        <span class="card-title">Referral Invite Link</span>
+        <span class="card-meta">Tap copy to share with friends</span>
+      </div>
+      <button class="action-btn" onclick="copyLink()">COPY</button>
+    </div>
+  </section>
+
+  <section id="profile" class="page">
+    <h2 class="section-title">Account Profile</h2>
+    <p class="section-sub">Your verified Telegram identity and connected TON wallet.</p>
+
+    <div class="card">
+      <span class="card-title">PURE Balance</span>
+      <span id="bal2" class="card-value mono">0.0000 PURE</span>
+    </div>
+
+    <div class="card">
+      <span class="card-title">Telegram ID</span>
+      <span id="userId" class="card-value mono">---</span>
+    </div>
+
+    <div class="card">
+      <span class="card-title">TON Wallet</span>
+      <span id="wallet2" class="card-value mono">Not Connected</span>
+    </div>
+  </section>
+
+  <nav class="nav">
+    <div class="nav-item active" onclick="show('mine', this)"><b>⚔️</b><span>Mine</span></div>
+    <div class="nav-item" onclick="show('tasks', this)"><b>💼</b><span>Tasks</span></div>
+    <div class="nav-item" onclick="show('miners', this)"><b>⚡</b><span>Miners</span></div>
+    <div class="nav-item" onclick="show('friends', this)"><b>👥</b><span>Friends</span></div>
+    <div class="nav-item" onclick="show('profile', this)"><b>👤</b><span>Profile</span></div>
+  </nav>
+
+  <script>
+    const API = "https://pure-up32.onrender.com";
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (typeof tg.setHeaderColor === "function") {
+        tg.setHeaderColor("#07080c");
+      }
+      if (typeof tg.setBackgroundColor === "function") {
+        tg.setBackgroundColor("#07080c");
+      }
     }
-});
-loadBal(); update();
-</script>
+
+    const USER = tg?.initDataUnsafe?.user;
+    const USER_ID = USER?.id || 0;
+    const DISPLAY_NAME = USER?.first_name ? `${USER.first_name} (${USER_ID})` : `ID: ${USER_ID}`;
+
+    document.getElementById("userName").innerText = DISPLAY_NAME;
+    document.getElementById("userId").innerText = USER_ID || "---";
+
+    let bal = 0;
+    let pending = 20.4536;
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.innerText = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    function shortAddress(addr) {
+      if (!addr || addr.length < 12) return addr || "Not Connected";
+      return `${addr.slice(0, 6)}...${addr.slice(-6)}`;
+    }
+
+    function update() {
+      const formattedBal = Number(bal || 0).toFixed(4);
+      document.getElementById("bal").innerText = formattedBal;
+      document.getElementById("bal2").innerText = `${formattedBal} PURE`;
+      document.getElementById("pending").innerText = Number(pending || 0).toFixed(4);
+    }
+
+    function tapBoost() {
+      pending += 0.0025;
+      update();
+    }
+
+    // Subtle live accumulation for pending reward display
+    setInterval(() => {
+      pending += 0.0012;
+      update();
+    }, 2000);
+
+    async function loadBal() {
+      try {
+        const r = await fetch(`${API}/api/balance?user_id=${USER_ID}`);
+        const d = await r.json();
+        if (typeof d.balance === "number") bal = d.balance;
+        if (typeof d.pending === "number") pending = d.pending;
+        if (d.wallet) {
+          document.getElementById("wallet2").innerText = shortAddress(d.wallet);
+          document.getElementById("wallet2").title = d.wallet;
+        }
+        update();
+      } catch (e) {
+        update();
+      }
+    }
+
+    function show(id, el) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach((d) => d.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    async function claim() {
+      const btn = document.getElementById("claimBtn");
+      btn.disabled = true;
+      btn.innerText = "CLAIMING...";
+
+      try {
+        const r = await fetch(`${API}/api/claim`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: USER_ID, amount: 10 })
+        });
+        const d = await r.json();
+        bal = typeof d.balance === "number" ? d.balance : bal + 10;
+        pending = 0;
+        update();
+        showToast("PURE rewards claimed!");
+      } catch (e) {
+        showToast("Unable to claim right now.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "CLAIM";
+      }
+    }
+
+    async function doTask(btn, amt, type) {
+      if (btn.classList.contains("done")) return;
+      const originalText = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = "...";
+
+      try {
+        const r = await fetch(`${API}/api/task`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: USER_ID, task: type, amount: amt })
+        });
+        const d = await r.json();
+        bal = typeof d.balance === "number" ? d.balance : bal + amt;
+        update();
+        btn.innerText = "DONE";
+        btn.classList.add("done");
+        showToast(`+${amt} PURE added!`);
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerText = originalText;
+        showToast("Task verification failed.");
+      }
+    }
+
+    async function copyLink() {
+      const link = `https://t.me/PURE_Miner_Bot?start=${USER_ID}`;
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast("Invite link copied!");
+      } catch (e) {
+        showToast(link);
+      }
+    }
+
+    const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+      manifestUrl: "https://pure-up32.onrender.com/tonconnect-manifest.json",
+      buttonRootId: "ton-connect"
+    });
+
+    tonConnectUI.onStatusChange((wallet) => {
+      if (wallet) {
+        const addr = wallet.account.address;
+        const walletEl = document.getElementById("wallet2");
+        walletEl.innerText = shortAddress(addr);
+        walletEl.title = addr;
+        fetch(`${API}/api/save-wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: USER_ID, wallet: addr })
+        }).catch(() => {});
+        showToast("TON Wallet connected!");
+      } else {
+        document.getElementById("wallet2").innerText = "Not Connected";
+      }
+    });
+
+    loadBal();
+    update();
+  </script>
 </body>
 </html>
