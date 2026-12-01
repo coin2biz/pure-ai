@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;background:#0A1128;color:white;font-family:Arial;text-align:center}
+.top{display:flex;justify-content:space-between;padding:15px}
+.balance{background:#1A2B5A;padding:8px 15px;border-radius:20px}
+.miner{width:260px;height:260px;background:radial-gradient(circle,#FFD700,#FF8C00);border-radius:50%;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:80px;box-shadow:0 0 60px #FFD700}
+.btn{background:#2B7FFF;padding:16px;border:none;border-radius:15px;color:white;font-size:18px;width:90%;margin:10px}
+.stats{background:#1A2B5A;margin:10px;padding:12px;border-radius:12px}
+.nav{position:fixed;bottom:0;width:100%;display:flex;background:#0F1D45;padding:12px 0}
+.nav div{flex:1;font-size:12px}
+</style>
+</head>
+<body>
+<div class="top"><div>Hola, <b id="name">VKR</b></div><div class="balance">💎 <span id="bal">0</span> PURE</div></div>
+<h2>PURE MINER</h2>
+<div class="miner">⛏️</div>
+<div>Ganancia por ciclo: 50 PURE / 4 Hours</div>
+<button class="btn" onclick="doMine()">⛏️ Cobrar ganancia - Mine 50 PURE</button>
+<button class="btn" style="background:#FFAA00" onclick="watchAd()">▶️ Watch Ad - Earn 10 PURE</button>
+<div class="stats">💰 Balance: <span id="bal2">0</span> PURE | ⛏️ Mined: <span id="mined">0</span></div>
+<div class="nav"><div>⛏️<br>Minar</div><div>🛒<br>Tienda</div><div>👛<br>Billetera</div><div>📋<br>Tareas</div><div>👥<br>Referidos</div></div>
+<script>
+let tg = window.Telegram.WebApp; tg.expand();
+let userId = tg.initDataUnsafe?.user?.id || new URLSearchParams(location.search).get('userId');
+document.getElementById('name').innerText = tg.initDataUnsafe?.user?.first_name || "VKR";
+async function load(){ let r = await fetch('/api/balance?userId='+userId); let d = await r.json(); document.getElementById('bal').innerText=d.balance; document.getElementById('bal2').innerText=d.balance; document.getElementById('mined').innerText=d.mined; }
+async function doMine(){ let r = await fetch('/api/mine?userId='+userId); let d = await r.json(); alert(d.ok ? "Mined 50 PURE!" : d.msg); load(); }
+function watchAd(){ window.open('/watch.html?userId='+userId, '_blank'); }
+load();
+</script>
+</body>
+</html>
