@@ -165,6 +165,17 @@ bot.onText(/\/balance/, async (msg) => {
   bot.sendMessage(msg.chat.id, "💰 Balance: " + u.balance + " PURE\nMined: " + u.mined + "\nReferrals: " + u.referrals);
 });
 
+bot.onText(/\/watch/, async (msg) => {
+  const userId = msg.from.id;
+  bot.sendMessage(msg.chat.id, "Watch Ad & Earn 10 PURE", {
+    reply_markup: {
+      inline_keyboard: [[
+        { text: "Watch Ad - Earn 10 PURE", url: "https://t.me/pureaitoken_bot?start=watch_" + userId }
+      ]]
+    }
+  });
+});
+
 bot.onText(/\/referral/, async (msg) => {
   let userId = msg.from.id;
   await getUser(userId);
