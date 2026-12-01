@@ -2,72 +2,77 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-body{background:#87CEEB;color:#000;font-family:Arial;margin:0;padding-bottom:90px;text-align:center;}
-.top{display:flex;justify-content:space-between;padding:15px;font-weight:bold;align-items:center;background:#fff;}
-.top img{width:32px;height:32px;border-radius:50%;vertical-align:middle;}
-.miner{margin:25px auto;}
-.miner img{width:180px;height:180px;border-radius:50%;border:5px solid #fff;box-shadow:0 5px 20px rgba(0,0,0,0.2);}
-.page{display:none;padding:15px;}
-.page.active{display:block;}
-.card{background:#fff;padding:15px;border-radius:15px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #ddd;}
-.nav div{font-size:12px;color:#888;cursor:pointer;}
-.nav div.active{color:#007BFF;font-weight:bold;}
-.nav b{display:block;font-size:22px;}
-button{background:#FFD700;border:none;padding:10px 22px;border-radius:20px;font-weight:bold;cursor:pointer;color:#000;}
-button:disabled{background:#ccc;color:#666;}
-h1{font-size:36px;margin:10px 0;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff;padding-bottom:90px;overflow-x:hidden}
+.top{padding:15px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:18px}
+.lvl{background:#222;border:1px solid gold;padding:3px 10px;border-radius:20px;font-size:12px}
+.online{color:#00ff88;font-size:12px;font-weight:bold}
+.wallet{font-size:13px;color:#aaa}
+.assets{text-align:center;margin-top:10px}
+.assets small{color:gold;letter-spacing:3px;font-size:12px}
+.balance-box{border:2px solid gold;border-radius:30px;padding:10px 20px;display:inline-block;margin:8px 0;font-size:28px;font-weight:bold;background:#111}
+.pending{background:#003300;color:#00ff88;padding:8px 20px;border-radius:20px;display:inline-block;font-weight:bold;font-size:20px}
+.coin-wrap{text-align:center;margin:20px 0;position:relative}
+.coin{width:220px;height:220px;border-radius:50%;border:5px solid gold;box-shadow:0 0 40px gold;object-fit:cover}
+.energy{width:80%;margin:10px auto;background:#333;height:22px;border-radius:20px;border:1px solid gold;overflow:hidden;position:relative}
+.energy-fill{height:100%;background:linear-gradient(90deg,gold,#ffaa00);width:100%}
+.claim-btn{width:85%;margin:15px auto;display:block;padding:18px;background:linear-gradient(180deg,#ffe27a,#d4a017);border:none;border-radius:30px;font-size:26px;font-weight:900;color:#3a2a00;box-shadow:0 5px 20px rgba(255,215,0,.5)}
+.page{display:none;padding:10px 15px}
+.page.active{display:block}
+.card{background:#1a1a1a;border:1px solid #333;padding:15px;border-radius:15px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
+.card button{background:gold;border:none;padding:8px 18px;border-radius:20px;font-weight:bold}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #333}
+.nav div{text-align:center;font-size:12px;color:#888}
+.nav div.active{color:gold}
+.nav b{display:block;font-size:22px}
 </style>
 </head>
 <body>
-<div class="top"><span><img src="https://iili.io/n4wIvrx.png"> PURE MINER</span><span id="topBal">0 PURE</span></div>
+
+<div class="top">
+<div><b id="userName">Gopinath</b><br><span class="lvl">👑 Lvl 1</span> <span class="online">● ONLINE</span><br><small id="lvlUp">0.02$ left to Lvl UP ></small></div>
+<div class="wallet" id="walletAddr">UQD5...0V52</div>
+</div>
 
 <div id="mine" class="page active">
-<h1 id="bal">0 PURE</h1><p>Balance</p>
-<div class="miner"><img src="https://iili.io/n4wIvrx.png"></div>
-<p id="timer">Mining: Ready to Claim</p>
-<button id="claimBtn" onclick="claim()">CLAIM +10 PURE</button>
+<div class="assets"><small>✦ ASSETS ✦</small><br><div class="balance-box"><span id="bal">0.0000</span> | PURE</div><br><div class="pending">📈 +<span id="pending">20.4536</span> PURE</div></div>
+<div class="coin-wrap"><img class="coin" src="https://iili.io/n4wIvrx.png"></div>
+<div class="energy"><div class="energy-fill" id="energyFill"></div></div>
+<p style="text-align:center;font-size:12px;color:#aaa" id="timer">Mining... Ready to Claim</p>
+<button class="claim-btn" onclick="claim()">CLAIM</button>
 </div>
 
-<div id="tasks" class="page"><h2>Tasks</h2>
-<div class="card"><span>Join Telegram<br><small>+100 PURE</small></span><button onclick="doTask(this,100)">START</button></div>
-<div class="card"><span>Follow on X<br><small>+50 PURE</small></span><button onclick="doTask(this,50)">START</button></div>
-<div class="card"><span>Join Discord<br><small>+50 PURE</small></span><button onclick="doTask(this,50)">START</button></div>
-</div>
-
-<div id="miners" class="page"><h2>Miners</h2>
-<div class="card"><span>Free Miner<br><small>10 PURE / Claim</small></span><button style="background:#ddd;">ACTIVE</button></div>
-<div class="card"><span>Pro Miner<br><small>50 PURE / Claim</small></span><button>COMING SOON</button></div>
-</div>
-
-<div id="friends" class="page"><h2>Friends</h2><p>Invite friends & earn 20 PURE</p>
-<div class="card"><span>Your Invite Link</span><button onclick="copyLink()">COPY</button></div>
-<p id="copyMsg"></p>
-</div>
-
-<div id="profile" class="page"><h2>Profile</h2>
-<div class="card"><span>Balance</span><b id="bal2">0 PURE</b></div>
-<div class="card"><span>Wallet</span><b>UQD5...0V52</b></div>
-<button onclick="alert('Wallet Connected!')">CONNECT WALLET</button>
-</div>
+<div id="tasks" class="page"><h2>Tasks</h2><div class="card"><span>Join Telegram<br><small>+100 PURE</small></span><button onclick="doTask(this,100,'telegram')">START</button></div><div class="card"><span>Follow on X<br><small>+50 PURE</small></span><button onclick="doTask(this,50,'x')">START</button></div></div>
+<div id="miners" class="page"><h2>Miners</h2><div class="card"><span>Free Miner<br><small>10 PURE / Claim</small></span><button>ACTIVE</button></div></div>
+<div id="friends" class="page"><h2>Friends</h2><div class="card"><span>Invite Link</span><button onclick="copyLink()">COPY</button></div></div>
+<div id="profile" class="page"><h2>Profile</h2><div class="card"><span>Balance</span><b id="bal2">...</b></div><div class="card"><span>Telegram ID</span><b id="userId">...</b></div></div>
 
 <div class="nav">
-<div class="active" onclick="show('mine',this)"><b>⛏️</b>Mine</div>
-<div onclick="show('tasks',this)"><b>📋</b>Tasks</div>
+<div class="active" onclick="show('mine',this)"><b>⚔️</b>Mine</div>
+<div onclick="show('tasks',this)"><b>💼</b>Tasks</div>
 <div onclick="show('miners',this)"><b>⚡</b>Miners</div>
 <div onclick="show('friends',this)"><b>👥</b>Friends</div>
 <div onclick="show('profile',this)"><b>👤</b>Profile</div>
 </div>
 
 <script>
-let bal = parseInt(localStorage.getItem('pureBal')||0);
-function update(){document.getElementById('bal').innerText=bal+' PURE';document.getElementById('bal2').innerText=bal+' PURE';document.getElementById('topBal').innerText=bal+' PURE';localStorage.setItem('pureBal',bal);}
+const API = "https://pure-up32.onrender.com"; // UNGA LINK - ADHE LINK DHAN BRO
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+const USER = tg.initDataUnsafe?.user;
+const USER_ID = USER?.id || 0;
+if(USER) document.getElementById('userName').innerText = USER.first_name;
+document.getElementById('userId').innerText = USER_ID;
+let bal=0, pending=20.4536;
+function update(){ document.getElementById('bal').innerText = bal.toFixed(4); document.getElementById('bal2').innerText = bal + ' PURE'; document.getElementById('pending').innerText = pending; }
+async function loadBal(){ try{ let r=await fetch(API+'/api/balance?user_id='+USER_ID); let d=await r.json(); bal=d.balance; update(); }catch(e){ update(); } }
 function show(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active'));el.classList.add('active');}
-function claim(){bal+=10;update();document.getElementById('timer').innerText='Claimed! +10 PURE';}
-function doTask(btn,amt){bal+=amt;update();btn.innerText='DONE';btn.disabled=true;}
-function copyLink(){navigator.clipboard.writeText('https://t.me/PURE_Miner_Bot?start='+Date.now());document.getElementById('copyMsg').innerText='Link Copied!';}
-update();
+async function claim(){ let r=await fetch(API+'/api/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:USER_ID,amount:10})}); let d=await r.json(); bal=d.balance; pending=0; update(); }
+async function doTask(btn,amt,type){ let r=await fetch(API+'/api/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:USER_ID,task:type,amount:amt})}); let d=await r.json(); bal=d.balance; update(); btn.innerText='DONE'; }
+function copyLink(){navigator.clipboard.writeText('https://t.me/PURE_Miner_Bot?start='+USER_ID);}
+loadBal(); update();
 </script>
 </body>
-</html>
+  </html>
