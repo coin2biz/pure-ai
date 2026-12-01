@@ -142,7 +142,7 @@ bot.onText(/\/price/, async (msg) => {
     const d = await r.json();
 
     if (!d.pairs || d.pairs.length === 0) {
-      return bot.sendMessage(msg.chat.id, "❌ DexScreener la pair kedaikala, 1 min kalichu try pannunga");
+      return bot.sendMessage(msg.chat.id, "❌ Pair not found on DexScreener, try again in 1 min");
     }
 
     const p = d.pairs[0];
