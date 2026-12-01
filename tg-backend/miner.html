@@ -3,34 +3,54 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-body{background:#000;color:#fff;font-family:Arial;margin:0;padding-bottom:80px;text-align:center;}
-.top{display:flex;justify-content:space-between;padding:15px;font-weight:bold;}
+body{background:#87CEEB;color:#000;font-family:Arial;margin:0;padding-bottom:90px;text-align:center;}
+.top{display:flex;justify-content:space-between;padding:15px;font-weight:bold;align-items:center;background:#fff;}
 .top img{width:32px;height:32px;border-radius:50%;vertical-align:middle;}
-.miner{margin:30px auto;}
-.miner img{width:180px;height:180px;border-radius:50%;}
-.page{display:none;padding:20px;}
+.miner{margin:25px auto;}
+.miner img{width:180px;height:180px;border-radius:50%;border:5px solid #fff;box-shadow:0 5px 20px rgba(0,0,0,0.2);}
+.page{display:none;padding:15px;}
 .page.active{display:block;}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #333;}
-.nav div{font-size:12px;color:#aaa;cursor:pointer;}
-.nav div.active{color:#FFD700;}
+.card{background:#fff;padding:15px;border-radius:15px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #ddd;}
+.nav div{font-size:12px;color:#888;cursor:pointer;}
+.nav div.active{color:#007BFF;font-weight:bold;}
 .nav b{display:block;font-size:22px;}
-button{background:#FFD700;border:none;padding:12px 30px;border-radius:25px;font-weight:bold;}
+button{background:#FFD700;border:none;padding:10px 22px;border-radius:20px;font-weight:bold;cursor:pointer;color:#000;}
+button:disabled{background:#ccc;color:#666;}
+h1{font-size:36px;margin:10px 0;}
 </style>
 </head>
 <body>
-
-<div class="top"><span><img src="https://iili.io/n4wIvrx.png"> PURE MINER</span><span>0 PURE</span></div>
+<div class="top"><span><img src="https://iili.io/n4wIvrx.png"> PURE MINER</span><span id="topBal">0 PURE</span></div>
 
 <div id="mine" class="page active">
-<h2>0 PURE</h2>
+<h1 id="bal">0 PURE</h1><p>Balance</p>
 <div class="miner"><img src="https://iili.io/n4wIvrx.png"></div>
-<button>CLAIM</button>
+<p id="timer">Mining: Ready to Claim</p>
+<button id="claimBtn" onclick="claim()">CLAIM +10 PURE</button>
 </div>
 
-<div id="tasks" class="page"><h2>Tasks</h2><p>Join Telegram - Get 100 PURE</p><button>CLAIM</button></div>
-<div id="miners" class="page"><h2>Miners</h2><p>Upgrade Miner</p><button>UPGRADE</button></div>
-<div id="friends" class="page"><h2>Friends</h2><p>Invite Friends</p><button>INVITE</button></div>
-<div id="profile" class="page"><h2>Profile</h2><p>Wallet: UQD5...0V52</p><button>CONNECT WALLET</button></div>
+<div id="tasks" class="page"><h2>Tasks</h2>
+<div class="card"><span>Join Telegram<br><small>+100 PURE</small></span><button onclick="doTask(this,100)">START</button></div>
+<div class="card"><span>Follow on X<br><small>+50 PURE</small></span><button onclick="doTask(this,50)">START</button></div>
+<div class="card"><span>Join Discord<br><small>+50 PURE</small></span><button onclick="doTask(this,50)">START</button></div>
+</div>
+
+<div id="miners" class="page"><h2>Miners</h2>
+<div class="card"><span>Free Miner<br><small>10 PURE / Claim</small></span><button style="background:#ddd;">ACTIVE</button></div>
+<div class="card"><span>Pro Miner<br><small>50 PURE / Claim</small></span><button>COMING SOON</button></div>
+</div>
+
+<div id="friends" class="page"><h2>Friends</h2><p>Invite friends & earn 20 PURE</p>
+<div class="card"><span>Your Invite Link</span><button onclick="copyLink()">COPY</button></div>
+<p id="copyMsg"></p>
+</div>
+
+<div id="profile" class="page"><h2>Profile</h2>
+<div class="card"><span>Balance</span><b id="bal2">0 PURE</b></div>
+<div class="card"><span>Wallet</span><b>UQD5...0V52</b></div>
+<button onclick="alert('Wallet Connected!')">CONNECT WALLET</button>
+</div>
 
 <div class="nav">
 <div class="active" onclick="show('mine',this)"><b>⛏️</b>Mine</div>
@@ -41,12 +61,13 @@ button{background:#FFD700;border:none;padding:12px 30px;border-radius:25px;font-
 </div>
 
 <script>
-function show(id,el){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active'));
-el.classList.add('active');
-}
+let bal = parseInt(localStorage.getItem('pureBal')||0);
+function update(){document.getElementById('bal').innerText=bal+' PURE';document.getElementById('bal2').innerText=bal+' PURE';document.getElementById('topBal').innerText=bal+' PURE';localStorage.setItem('pureBal',bal);}
+function show(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active'));el.classList.add('active');}
+function claim(){bal+=10;update();document.getElementById('timer').innerText='Claimed! +10 PURE';}
+function doTask(btn,amt){bal+=amt;update();btn.innerText='DONE';btn.disabled=true;}
+function copyLink(){navigator.clipboard.writeText('https://t.me/PURE_Miner_Bot?start='+Date.now());document.getElementById('copyMsg').innerText='Link Copied!';}
+update();
 </script>
 </body>
 </html>
