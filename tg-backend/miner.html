@@ -22,7 +22,7 @@ body{margin:0;background:#0A1128;color:white;font-family:Arial;text-align:center
 <div class="miner">⛏️</div>
 <div>Earnings per cycle: 50 PURE / 4 Hours</div>
 <button class="btn" onclick="doMine()">⛏️ Claim earning - Mine 50 PURE</button>
-<button class="btn" style="background:#FFAA00" onclick="watchAd()">▶️ Watch Ad - Earn 10 PURE</button>
+<div class="nav"><div class="active" onclick="showPage('mine',this)"><span>⛏️</span>Mine</div><div onclick="showPage('tasks',this)"><span>📋</span>Tasks</div><div onclick="showPage('shop',this)"><span>🛒</span>Shop</div><div onclick="showPage('wallet',this)"><span>👛</span>Wallet</div><div onclick="showPage('referrals',this)"><span>👥</span>Referrals</div></div>
 <div class="stats">💰 Balance: <span id="bal2">0</span> PURE | ⛏️ Mined: <span id="mined">0</span></div>
 <div class="nav"><div>⛏️<br>Mine</div>
 <script>
