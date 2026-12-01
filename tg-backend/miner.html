@@ -1,37 +1,25 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-body{margin:0;background:#0A1128;color:white;font-family:Arial;text-align:center}
-.top{display:flex;justify-content:space-between;padding:15px}
-.balance{background:#1A2B5A;padding:8px 15px;border-radius:20px}
-.miner{width:260px;height:260px;background:radial-gradient(circle,#FFD700,#FF8C00);border-radius:50%;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:80px;box-shadow:0 0 60px #FFD700}
-.btn{background:#2B7FFF;padding:16px;border:none;border-radius:15px;color:white;font-size:18px;width:90%;margin:10px}
-.stats{background:#1A2B5A;margin:10px;padding:12px;border-radius:12px}
-.nav{position:fixed;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;background:#111;padding:10px 0 18px 0;border-top:1px solid #333;z-index:100;}
-.nav div{flex:1;text-align:center;font-size:12px;color:#888;cursor:pointer;}
-.nav div.active{color:#FFD700;}
-.nav div span{font-size:22px;display:block;}
+body{background:#000;color:#fff;font-family:Arial;text-align:center;margin:0;padding:20px;}
+.top{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:bold;}
+.top span{color:#FFD700;}
+.miner{width:220px;height:220px;background:transparent;border:none;box-shadow:none;display:flex;align-items:center;justify-content:center;margin:40px auto;}
+.miner img{width:220px;height:220px;border-radius:50%;object-fit:cover;}
+.balance{font-size:32px;font-weight:bold;margin:10px;}
+button{background:#FFD700;border:none;padding:15px 30px;border-radius:25px;font-weight:bold;font-size:18px;margin-top:20px;}
 </style>
 </head>
 <body>
-<div class="top"><img src="https://iili.io/n4wIvrx.png" style="width:28px;height:28px;vertical-align:middle;border-radius:50%;"> PURE MINER <span>0 PURE</span></div>
-<h2>PURE MINER</h2>
-<div class="miner"><img src="https://iili.io/n4wIvrx.png" style="width:120px;height:120px;border-radius:50%;object-fit:cover;"></div>
-<div>Earnings per cycle: 50 PURE / 4 Hours</div>
-<button class="btn" onclick="doMine()">⛏️ Claim earning - Mine 50 PURE</button>
-<div class="nav"><div class="active" onclick="showPage('mine',this)"><span>⛏️</span>Mine</div><div onclick="showPage('tasks',this)"><span>📋</span>Tasks</div><div onclick="showPage('shop',this)"><span>🛒</span>Shop</div><div onclick="showPage('wallet',this)"><span>👛</span>Wallet</div><div onclick="showPage('referrals',this)"><span>👥</span>Referrals</div></div>
-<div class="stats">💰 Balance: <span id="bal2">0</span> PURE | ⛏️ Mined: <span id="mined">0</span></div>
-<script>
-let tg = window.Telegram.WebApp; tg.expand();
-let userId = tg.initDataUnsafe?.user?.id || new URLSearchParams(location.search).get('userId');
-document.getElementById('name').innerText = tg.initDataUnsafe?.user?.first_name || "VKR";
-async function load(){ let r = await fetch('/api/balance?userId='+userId); let d = await r.json(); document.getElementById('bal').innerText=d.balance; document.getElementById('bal2').innerText=d.balance; document.getElementById('mined').innerText=d.mined; }
-async function doMine(){ let r = await fetch('/api/mine?userId='+userId); let d = await r.json(); alert(d.ok ? "Mined 50 PURE!" : d.msg); load(); }
-function watchAd(){ window.open('/watch.html?userId='+userId, '_blank'); }
-load();
-</script>
+<div class="top"><span style="display:flex;align-items:center;gap:8px;"><img src="https://iili.io/n4wIvrx.png" style="width:36px;height:36px;border-radius:50%;"> PURE MINER</span><span>0 PURE</span></div>
+
+<div class="balance">0 PURE</div>
+<div style="color:#aaa;">Balance</div>
+
+<div class="miner"><img src="https://iili.io/n4wIvrx.png"></div>
+
+<button>START MINING ⛏️</button>
 </body>
 </html>
