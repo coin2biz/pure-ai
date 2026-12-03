@@ -276,12 +276,20 @@ bot.on("message", async (msg) => {
 });
 bot.onText(/\/withdraw/, async (msg) => {
   let u = await getUser(msg.from.id);
-  if(u.balance < 10000){
-    return bot.sendMessage(msg.chat.id, `❌ Need 10000 PURE to withdraw!\n\n💰 Your Balance: ${u.balance} PURE\n\nKeep mining /mine`);
+  if (u.balance < 10000) {
+    return bot.sendMessage(msg.chat.id, `${u.balance}`);
   }
-    u.balance = 0;
+  let oldBalance = u.balance;
+  let withdrawAmount = 10000;
+  let fee = Math.floor(withdrawAmount * 10 / 100);
+  let userGets = withdrawAmount - fee;
+  let newBalance = oldBalance - withdrawAmount;
+  u.balance = newBalance;
+  u.pendingWithdraw = withdrawAmount;
+  u.pendingFee = fee;
+  u.pendingUserGets = userGets;
   await u.save();
-  bot.sendMessage(msg.chat.id, `💸 WITHDRAWAL REQUEST 💸\n\n💰 Balance: ${u.balance} PURE\n📦 Amount: ${u.balance} PURE\n👛 Wallet: ${u.wallet || "Not set! Use /wallet"}\n\n✅ Request sent to @VKR9339\n⏰ Payment in 24 hours on TON!`);
+  bot.sendMessage(msg.chat.id, `${newBalance}`);
 });
 
 bot.onText(/\/wallet/, (msg) => {
