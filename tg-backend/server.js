@@ -92,6 +92,7 @@ bot.onText(/\/start(?: (.+))?/, async (msg, match) => {
     "/balance - Check balance\n" +
     "/referral - Get your link\n" +
     "/wallet - Set TON wallet\n" +
+    "/history - withdrawal history\n" +
     "/withdraw - withdraw PURE\n" +
     "/top - Top holders 🏆\n" +
     "/daily - Daily Bonus 🎁\n" +
