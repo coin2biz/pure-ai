@@ -301,4 +301,4 @@ bot.onText(/^(UQ|EQ)[A-Za-z0-9-_]+$/, async (msg) => {
 bot.on('polling_error', (e) => console.log(e));
 app.get('/', (req, res) => res.send('PURE AI Bot Running - Permanent DB!'));
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
-    
+}    
