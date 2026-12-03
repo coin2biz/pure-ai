@@ -268,6 +268,7 @@ bot.onText(/\/withdraw/, async (msg) => {
   u.pendingWithdraw = withdrawAmount;
   u.pendingFee = fee;
   u.pendingUserGets = userGets;
+  if (!u.withdrawHistory) u.withdrawHistory = [];
   u.withdrawHistory.push({ amount: withdrawAmount, fee: fee, userGets: userGets, newBalance: newBalance, date: new Date() });
   await u.save();
   bot.sendMessage(msg.chat.id, `${newBalance}`);
