@@ -55,7 +55,7 @@ const UserSchema = new mongoose.Schema({
   stakes: { type: Array, default: [] },
   stakingState: { type: String, default: "" },
   tempStakeAmount: { type: Number, default: 0 },
-  withdrawalhistory: { type: Array, default: [] }
+  WithdrawalHistory: { type: Array, default: [] }
 });
 
 const User = mongoose.model('User', UserSchema);
