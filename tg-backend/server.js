@@ -257,7 +257,7 @@ bot.on("message", async (msg) => {
 bot.onText(/\/withdraw/, async (msg) => {
   let u = await getUser(msg.from.id);
   if (u.balance < 10000) {
-    return bot.sendMessage(msg.chat.id, `${u.balance}`);
+    return bot.sendMessage(msg.chat.id, "Your balance is " + u.balance + " PURE.\nMinimum withdraw is 10000 PURE.\nYou need " + (10000 - u.balance) + " more PURE to withdraw.")
   }
   let oldBalance = u.balance;
   let withdrawAmount = 10000;
