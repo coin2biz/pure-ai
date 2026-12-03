@@ -284,6 +284,19 @@ bot.onText(/^(UQ|EQ)[A-Za-z0-9-_]+$/, async (msg) => {
   await u.save();
   bot.sendMessage(msg.chat.id, "Wallet Saved Successfully");
 });
+bot.onText(/\/history/, async (msg) => {
+  let u = await getUser(msg.from.id);
+  if (!u.withdrawHistory || u.withdrawHistory.length === 0) {
+    return bot.sendMessage(msg.chat.id, "No withdrawal history yet");
+  }
+  let txt = "Withdrawal History\n\n";
+  let list = u.withdrawHistory.slice(-5);
+  for (let i = 0; i < list.length; i++) {
+    let h = list[i];
+    txt += (i + 1) + ". Amount: " + h.amount + " | Fee: " + h.fee + " | You Got: " + h.userGets + " | Balance: " + h.newBalance + "\n";
+  }
+  bot.sendMessage(msg.chat.id, txt);
+});
 
 bot.on('polling_error', (e) => console.log(e));
 app.get('/', (req, res) => res.send('PURE AI Bot Running - Permanent DB!'));
