@@ -262,7 +262,7 @@ bot.on("message", async (msg) => {
   if(!msg.text || msg.text.startsWith("/")) return;
   let user = await getUser(msg.from.id); if(!user.stakingState) return;
   if(user.stakingState=="awaiting_amount"){
-    let amt = parseInt(msg.text); if(isNaN(amt)||amt<5000) return bot.sendMessage(msg.chat.id, "❌ Min 5000! Valid amount anuppu");
+    let amt = parseInt(msg.text); if(isNaN(amt)||amt<5000) return bot.sendMessage(msg.chat.id, "❌ Min 5000! Valid amount send");
     if(amt>user.balance) return bot.sendMessage(msg.chat.id, `❌ Low balance! ${user.balance} only`);
     user.tempStakeAmount=amt; user.stakingState="awaiting_days"; await user.save();
     return bot.sendMessage(msg.chat.id, `Amount: ${amt} ✅\n\nLock choose:\n1 - 7 Days (10%)\n2 - 30 Days (40%)\n3 - 100 Days (200%)\n\nType 1, 2 or 3`);
@@ -283,14 +283,17 @@ bot.onText(/\/withdraw/, async (msg) => {
 });
 
 bot.onText(/\/wallet/, (msg) => {
-  bot.sendMessage(msg.chat.id, "👛 Send your TON wallet (UQ/EQ...)");
+  bot.sendMessage(msg.chat.id, "Send your TON wallet address");
 });
 
-bot.onText(/^(UQ|EQ|0Q)[A-Za-z0-9-_]+$/, async (msg) => {
+bot.onText(/^(UQ|EQ)[A-Za-z0-9-_]+$/, async (msg) => {
   let u = await getUser(msg.from.id);
   u.wallet = msg.text;
+  u.stakingState = "none";
+  u.withdrawState = "none";
+  u.tempStakeAmount = 0;
   await u.save();
-  bot.sendMessage(msg.chat.id, "✅ Wallet saved: " + msg.text);
+  bot.sendMessage(msg.chat.id, "Wallet Saved Successfully");
 });
 
 bot.on('polling_error', (e) => console.log(e));
