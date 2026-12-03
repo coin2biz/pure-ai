@@ -132,28 +132,6 @@ bot.onText(/\/card/, async (msg) => {
     return bot.sendMessage(msg.chat.id, "Card anuppa mudiyala pa, thirumba try pannunga pa.");
   }
 });
-const PURE = "EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf";
-
-bot.onText(/\/price/, async (msg) => {
-  try {
-    const r = await fetch(
-      "https://api.dexscreener.com/latest/dex/tokens/" + PURE
-    );
-    const d = await r.json();
-
-    if (!d.pairs || d.pairs.length === 0) {
-      return bot.sendMessage(msg.chat.id, "❌ Pair not found on DexScreener, try again in 1 min");
-    }
-
-    const p = d.pairs[0];
-
-    bot.sendMessage(msg.chat.id,
-      "💎 PURE Live Price\n\n" +
-      "💵 USDT: $" + p.priceUsd + "\n" +
-      "💎 GRAM: " + p.priceNative + " GRAM\n" +
-      "📊 Total Market Cap: $" + p.marketCap + "\n" +
-      "Buy: https://dedust.io/swap/TON/" + PURE
- );
 
 bot.onText(/\/mine/, async (msg) => {
   let user = await getUser(msg.from.id);
