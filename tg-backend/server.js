@@ -279,6 +279,8 @@ bot.onText(/\/withdraw/, async (msg) => {
   if(u.balance < 10000){
     return bot.sendMessage(msg.chat.id, `❌ Need 10000 PURE to withdraw!\n\n💰 Your Balance: ${u.balance} PURE\n\nKeep mining /mine`);
   }
+    u.balance = 0;
+  await u.save();
   bot.sendMessage(msg.chat.id, `💸 WITHDRAWAL REQUEST 💸\n\n💰 Balance: ${u.balance} PURE\n📦 Amount: ${u.balance} PURE\n👛 Wallet: ${u.wallet || "Not set! Use /wallet"}\n\n✅ Request sent to @VKR9339\n⏰ Payment in 24 hours on TON!`);
 });
 
