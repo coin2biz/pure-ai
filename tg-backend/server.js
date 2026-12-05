@@ -101,6 +101,7 @@ bot.onText(/\/start(?: (.+))?/, async (msg, match) => {
     "/stake - Stake PURE & Earn 20% Extra PURE (Min 5000) 💎\n" +
     "/staking - View your active stakes 📊\n" +
     "/unstake - Claim your staking rewards 💰\n" +
+    "✅ Contract: EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf\n" +
     "📢 Official: https://t.me/pureaiofficial\n" +
     "🤖 Bot: https://t.me/pureaitoken_bot\n" +
     "🐦 X: https://x.com/pureaitoken"
