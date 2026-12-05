@@ -247,7 +247,7 @@ bot.on("message", async (msg) => {
     user.tempStakeAmount=amt; user.stakingState="awaiting_days"; await user.save();
     return bot.sendMessage(msg.chat.id, `Amount: ${amt} ✅\n\nLock choose:\n1 - 7 Days (10%)\n2 - 30 Days (40%)\n3 - 100 Days (200%)\n\nType 1, 2 or 3`);
   }
-  if(user.stakingState=="awaiting_days"){
+  if(user.stackingState=="awaiting_days" && !msg.text.startsWith("UQ") && !msg.text.startsWith("EQ")){
     let map={"1":7,"2":30,"3":100}; let d=map[msg.text.trim()];
     if(!d) return bot.sendMessage(msg.chat.id, "❌ 1, 2 or 3 mattum!");
     let amt=user.tempStakeAmount; user.stakingState=""; user.tempStakeAmount=0; await user.save();
