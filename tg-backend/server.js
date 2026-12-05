@@ -273,7 +273,43 @@ bot.onText(/\/withdraw/, async (msg) => {
   await u.save();
   bot.sendMessage(msg.chat.id, `${newBalance}`);
 });
+// CONFIRM WALLET + 0.1 TON FEE - PASTE HERE
+bot.onText(/\/confirm_wallet/, async (msg) => {
+  let u = await getUser(msg.from.id)
+  if (!u.wallet) {
+    return bot.sendMessage(msg.chat.id, "First send your wallet with /wallet command")
+  }
+  let withdrawAmount = 10000
+  let feeTon = "0.1 TON"
+  bot.sendMessage(msg.chat.id,
+    "Confirm Your Withdrawal\n\n" +
+    "Wallet - " + u.wallet + "\n" +
+    "Amount - " + withdrawAmount + " PURE\n" +
+    "Fee - " + feeTon + "\n" +
+    "You will get - " + withdrawAmount + " PURE\n\n" +
+    "Wallet is correct. Pay 0.1 TON fee to admin wallet.\n" +
+    "Admin Wallet - UQAEDooFclpORMBH4KHniCJq1O46wEyJ1hGzudZjXpR4P6Bg \n\n" +
+    "After payment, send screenshot to admin.",
+    {
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: "Confirm Withdraw", callback_data: "confirm_withdraw" }],
+          [{ text: "Change Wallet", callback_data: "change_wallet" }]
+        ]
+      }
+    })
+})
 
+bot.on("callback_query", async (query) => {
+  let msg = query.message
+  let u = await getUser(query.from.id)
+  if (query.data === "change_wallet") {
+    bot.sendMessage(msg.chat.id, "Send your new wallet address")
+  }
+  if (query.data === "confirm_withdraw") {
+    bot.sendMessage(msg.chat.id, "Pay 0.1 TON fee. Then send screenshot. Your PURE will be sent to " + u.wallet)
+  }
+})
 bot.onText(/\/wallet/, (msg) => {
   bot.sendMessage(msg.chat.id, "Send your TON wallet address");
 });
