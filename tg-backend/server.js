@@ -14,7 +14,7 @@ app.get('/api/balance', async (req, res) => {
 app.get('/api/mine', async (req, res) => {
   try {
     let user = await getUser(req.query.userId); let now = Date.now();
-    if (user.lastMine && now - user.lastMine < 43200000) { let left = Math.ceil((43200000 - (now - user.lastMine)) / 3600000); return res.json({ ok: false, msg: "Wait " + left + "h to mine again" }); }
+    if (user.lastMine && now - user.lastMine < 14400000) { let left = Math.ceil((43200000 - (now - user.lastMine)) / 3600000); return res.json({ ok: false, msg: "Wait " + left + "h to mine again" }); }
     user.lastMine = now; user.balance += 50; user.mined += 50; await user.save();
     res.json({ ok: true, balance: user.balance });
   } catch(e){ res.json({ ok: false }); }
