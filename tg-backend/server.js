@@ -139,7 +139,7 @@ bot.onText(/\/card/, async (msg) => {
 bot.onText(/\/mine/, async (msg) => {
   let user = await getUser(msg.from.id);
   let now = Date.now();
-  if (user.lastMine && now - user.lastMine < 43200000) {
+  if (user.lastMine && now - user.lastMine < 14400000) {
     return bot.sendMessage(msg.chat.id, "⏳ Wait 4 hour to mine again! you got 50 PURE");
   }
   user.lastMine = now;
