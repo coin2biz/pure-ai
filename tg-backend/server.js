@@ -4,22 +4,68 @@ const mongoose = require('mongoose');
 require('dotenv').config();
 
 const app = express();
+
+// ===== FIX 1: CORS - MiniApp la irunthu Render ah kekka allow pannuthu =====
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Content-Type");
+  res.header("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+  if (req.method === "OPTIONS") return res.sendStatus(200);
+  next();
+});
+app.use(express.json());
 app.use(express.static(__dirname));
+
 const token = process.env.BOT_TOKEN;
 const bot = new TelegramBot(token, { polling: true });
+
 // ===== MINER MINI APP API =====
 app.get('/api/balance', async (req, res) => {
   try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine }); } catch(e){ res.json({ balance: 0 }); }
 });
+
 app.get('/api/mine', async (req, res) => {
   try {
     let user = await getUser(req.query.userId); let now = Date.now();
-    if (user.lastMine && now - user.lastMine < 14400000) { let left = Math.ceil((43200000 - (now - user.lastMine)) / 3600000); return res.json({ ok: false, msg: "Wait " + left + "h to mine again" }); }
+    if (user.lastMine && now - user.lastMine < 14400000) { let left = Math.ceil((14400000 - (now - user.lastMine)) / 3600000); return res.json({ ok: false, msg: "Wait " + left + "h to mine again" }); }
     user.lastMine = now; user.balance += 50; user.mined += 50; await user.save();
     res.json({ ok: true, balance: user.balance });
   } catch(e){ res.json({ ok: false }); }
 });
-                                                              
+
+// ===== FIX 2: MiniApp Task / Reward ku thevaiyana API =====
+app.post('/api/add-balance', async (req, res) => {
+  try {
+    let user = await getUser(req.body.userId);
+    let amt = parseInt(req.body.amount) || 0;
+    user.balance += amt;
+    user.mined += amt;
+    await user.save();
+    res.json({ ok: true, balance: user.balance });
+  } catch(e){ res.json({ ok: false, balance: 0 }); }
+});
+
+app.post('/api/withdraw', async (req, res) => {
+  try {
+    let user = await getUser(req.body.userId);
+    let amt = parseInt(req.body.amount) || 0;
+    if (amt > user.balance) return res.json({ ok: false, balance: user.balance, msg: "Low Balance" });
+    user.balance -= amt;
+    if (!user.WithdrawalHistory) user.WithdrawalHistory = [];
+    user.WithdrawalHistory.push({ amount: amt, date: new Date() });
+    await user.save();
+    res.json({ ok: true, balance: user.balance, msg: "Withdraw Request Sent!" });
+  } catch(e){ res.json({ ok: false, msg: "Error" }); }
+});
+
+// ===== FIX 3: Balance fix API (Telegram la /fix panna use aagum) =====
+app.post('/api/fix-my-balance', async (req, res) => {
+  try {
+    let user = await getUser(req.body.userId);
+    res.json({ ok: true, balance: user.balance });
+  } catch(e){ res.json({ ok: false, balance: 0 }); }
+});
+
 console.log("Bot started @pureaitoken");
 app.get('/reward', async (req, res) => {
   try {
@@ -341,4 +387,3 @@ bot.onText(/\/history/, async (msg) => {
 bot.on('polling_error', (e) => console.log(e));
 app.get('/', (req, res) => res.send('PURE AI Bot Running - Permanent DB!'));
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
-
