@@ -14,9 +14,21 @@ app.use(express.json());
 app.use(express.static(__dirname));
 const token = process.env.BOT_TOKEN;
 const bot = new TelegramBot(token, { polling: true });
+
 app.get('/api/balance', async (req, res) => {
 try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine }); } catch(e){ res.json({ balance: 0 }); }
 });
+
+// NEW - MiniApp ku Total Miners
+app.get('/api/total-miners', async (req, res) => {
+  try {
+    let totalMiners = await User.countDocuments();
+    let totalMinedData = await User.aggregate([{ $group: { _id: null, total: { $sum: "$mined" } } }]);
+    let totalMined = totalMinedData.length > 0 ? totalMinedData[0].total : 0;
+    res.json({ totalMiners, totalMined });
+  } catch(e){ res.json({ totalMiners: 0, totalMined: 0 }); }
+});
+
 app.get('/api/mine', async (req, res) => {
 try {
 let user = await getUser(req.query.userId); let now = Date.now();
