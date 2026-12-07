@@ -54,6 +54,12 @@ app.post('/api/withdraw', async (req, res) => {
     if (!user.WithdrawalHistory) user.WithdrawalHistory = [];
     user.WithdrawalHistory.push({ amount: amt, date: new Date() });
     await user.save();
+
+    // --- ADMIN NOTIFY (MINI APP) ---
+    try {
+      await bot.sendMessage(process.env.ADMIN_ID, `🔔 NEW WITHDRAW\n\nUser ID: ${req.body.userId}\nAmount: ${amt} PURE\nWallet: ${user.wallet || "Not Set"}\nBalance Left: ${user.balance}`);
+    } catch(e) { console.log("Admin Notify Error", e.message); }
+
     res.json({ ok: true, balance: user.balance, msg: "Withdraw Request Sent!" });
   } catch(e){ res.json({ ok: false, msg: "Error" }); }
 });
@@ -318,6 +324,12 @@ bot.onText(/\/withdraw/, async (msg) => {
   if (!u.withdrawHistory) u.withdrawHistory = [];
   u.withdrawHistory.push({ amount: withdrawAmount, fee: fee, userGets: userGets, newBalance: newBalance, date: new Date() });
   await u.save();
+
+  // --- ADMIN NOTIFY (BOT /withdraw) ---
+  try {
+    await bot.sendMessage(process.env.ADMIN_ID, `🔔 NEW WITHDRAW (BOT)\n\nUser ID: ${msg.from.id}\nName: ${msg.from.first_name}\nAmount: 10000 PURE\nWallet: ${u.wallet || "Not Set"}\nBalance Left: ${newBalance}`);
+  } catch(e) {}
+
   bot.sendMessage(msg.chat.id, `${newBalance}`);
 });
 // CONFIRM WALLET + 0.1 TON FEE - PASTE HERE
