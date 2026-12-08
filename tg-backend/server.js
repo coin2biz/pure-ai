@@ -19,7 +19,6 @@ app.get('/api/balance', async (req, res) => {
 try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine }); } catch(e){ res.json({ balance: 0 }); }
 });
 
-// NEW - MiniApp ku Total Miners
 app.get('/api/total-miners', async (req, res) => {
   try {
     let totalMiners = await User.countDocuments();
@@ -47,22 +46,34 @@ await user.save();
 res.json({ ok: true, balance: user.balance });
 } catch(e){ res.json({ ok: false, balance: 0 }); }
 });
+
+// --- SEMI-AUTOMATIC WITHDRAW - MiniApp ---
 app.post('/api/withdraw', async (req, res) => {
 try {
 let user = await getUser(req.body.userId);
 let amt = parseInt(req.body.amount) || 0;
-if(req.body.wallet)user.wallet=req.body.wallet;
+if(req.body.wallet) user.wallet = req.body.wallet;
+if (amt < 10000) return res.json({ ok: false, balance: user.balance, msg: "Min 10000 PURE" });
 if (amt > user.balance) return res.json({ ok: false, balance: user.balance, msg: "Low Balance" });
-user.balance -= amt;
+
+let withdrawId = Date.now().toString();
+if (!user.pendingWithdraws) user.pendingWithdraws = [];
+user.pendingWithdraws.push({ id: withdrawId, amount: amt, wallet: user.wallet, status: 'PENDING', date: new Date() });
 if (!user.WithdrawalHistory) user.WithdrawalHistory = [];
-user.WithdrawalHistory.push({ amount: amt, date: new Date() });
+user.WithdrawalHistory.push({ amount: amt, date: new Date(), status: 'PENDING' });
 await user.save();
+
 try {
-await bot.sendMessage(process.env.ADMIN_ID, `🔔 NEW WITHDRAW\n\nUser ID: ${req.body.userId}\nAmount: ${amt} PURE\nWallet: ${user.wallet || "Not Set"}\nBalance Left: ${user.balance}`);
+await bot.sendMessage(process.env.ADMIN_ID, `🔔 NEW WITHDRAW - APPROVE PANNIYA?\n\nUser ID: ${req.body.userId}\nAmount: ${amt} PURE\nWallet: ${user.wallet || "Not Set"}\nBalance: ${user.balance}\nID: ${withdrawId}`,
+{ reply_markup: { inline_keyboard: [
+[{ text: "✅ APPROVE", callback_data: "approve_" + withdrawId + "_" + req.body.userId }],
+[{ text: "❌ REJECT", callback_data: "reject_" + withdrawId + "_" + req.body.userId }]
+]}});
 } catch(e) { console.log("Admin Notify Error", e.message); }
-res.json({ ok: true, balance: user.balance, msg: "Withdraw Request Sent!" });
+res.json({ ok: true, balance: user.balance, msg: "Withdraw Request Sent! Admin approval ku wait pannunga." });
 } catch(e){ res.json({ ok: false, msg: "Error" }); }
 });
+
 app.post('/api/fix-my-balance', async (req, res) => {
 try {
 let user = await getUser(req.body.userId);
@@ -101,7 +112,11 @@ lastDaily: { type: Date, default: null },
 stakes: { type: Array, default: [] },
 stakingState: { type: String, default: "" },
 tempStakeAmount: { type: Number, default: 0 },
-WithdrawalHistory: { type: Array, default: [] }
+WithdrawalHistory: { type: Array, default: [] },
+pendingWithdraws: { type: Array, default: [] },
+pendingWithdraw: { type: Number, default: 0 },
+pendingFee: { type: Number, default: 0 },
+pendingUserGets: { type: Number, default: 0 }
 });
 const User = mongoose.model('User', UserSchema);
 async function getUser(id) {
@@ -273,35 +288,35 @@ if(amt>user.balance) return bot.sendMessage(msg.chat.id, `❌ Low balance! ${use
 user.tempStakeAmount=amt; user.stakingState="awaiting_days"; await user.save();
 return bot.sendMessage(msg.chat.id, `Amount: ${amt} ✅\n\nLock choose:\n1 - 7 Days (10%)\n2 - 30 Days (40%)\n3 - 100 Days (200%)\n\nType 1, 2 or 3`);
 }
-if(user.stackingState=="awaiting_days" && !msg.text.startsWith("UQ") && !msg.text.startsWith("EQ")){
+if(user.stakingState=="awaiting_days"){
 let map={"1":7,"2":30,"3":100}; let d=map[msg.text.trim()];
 if(!d) return bot.sendMessage(msg.chat.id, "❌ 1, 2 or 3 mattum!");
 let amt=user.tempStakeAmount; user.stakingState=""; user.tempStakeAmount=0; await user.save();
 return doStake(msg.chat.id, user, amt, d);
 }
 });
+
+// --- BOT /withdraw - Semi-Automatic ---
 bot.onText(/\/withdraw/, async (msg) => {
 let u = await getUser(msg.from.id);
 if (u.balance < 10000) {
 return bot.sendMessage(msg.chat.id, "Your balance is " + u.balance + " PURE.\nMinimum withdraw is 10000 PURE.\nYou need " + (10000 - u.balance) + " more PURE to withdraw.")
 }
-let oldBalance = u.balance;
-let withdrawAmount = 10000;
-let fee = Math.floor(withdrawAmount * 10 / 100);
-let userGets = withdrawAmount - fee;
-let newBalance = oldBalance - withdrawAmount;
-u.balance = newBalance;
-u.pendingWithdraw = withdrawAmount;
-u.pendingFee = fee;
-u.pendingUserGets = userGets;
-if (!u.withdrawHistory) u.withdrawHistory = [];
-u.withdrawHistory.push({ amount: withdrawAmount, fee: fee, userGets: userGets, newBalance: newBalance, date: new Date() });
+if (!u.wallet) return bot.sendMessage(msg.chat.id, "First set wallet - /wallet la wallet anupu da");
+let withdrawId = Date.now().toString();
+if (!u.pendingWithdraws) u.pendingWithdraws = [];
+u.pendingWithdraws.push({ id: withdrawId, amount: 10000, wallet: u.wallet, status: 'PENDING', date: new Date() });
 await u.save();
 try {
-await bot.sendMessage(process.env.ADMIN_ID, `🔔 NEW WITHDRAW (BOT)\n\nUser ID: ${msg.from.id}\nName: ${msg.from.first_name}\nAmount: 10000 PURE\nWallet: ${u.wallet || "Not Set"}\nBalance Left: ${newBalance}`);
+await bot.sendMessage(process.env.ADMIN_ID, `🔔 NEW WITHDRAW (BOT) - APPROVE PANNIYA?\n\nUser ID: ${msg.from.id}\nName: ${msg.from.first_name}\nAmount: 10000 PURE\nWallet: ${u.wallet}\nBalance: ${u.balance}\nID: ${withdrawId}`,
+{ reply_markup: { inline_keyboard: [
+[{ text: "✅ APPROVE", callback_data: "approve_" + withdrawId + "_" + msg.from.id }],
+[{ text: "❌ REJECT", callback_data: "reject_" + withdrawId + "_" + msg.from.id }]
+]}});
 } catch(e) {}
-bot.sendMessage(msg.chat.id, `${newBalance}`);
+bot.sendMessage(msg.chat.id, `Withdraw request sent! 10000 PURE PENDING.\nAdmin approve pannuna apram Balance cut aagum.\nWallet: ${u.wallet}`);
 });
+
 bot.onText(/\/confirm_wallet/, async (msg) => {
 let u = await getUser(msg.from.id)
 if (!u.wallet) {
@@ -327,16 +342,59 @@ inline_keyboard: [
 }
 })
 })
+
+// --- APPROVE / REJECT HANDLER ---
 bot.on("callback_query", async (query) => {
-let msg = query.message
-let u = await getUser(query.from.id)
-if (query.data === "change_wallet") {
-bot.sendMessage(msg.chat.id, "Send your new wallet address")
+let msg = query.message;
+let data = query.data || "";
+// Approve / Reject
+if (data.startsWith("approve_") || data.startsWith("reject_")) {
+  try {
+    let parts = data.split("_");
+    let action = parts[0];
+    let withdrawId = parts[1];
+    let userId = parts[2];
+    let user = await getUser(userId);
+    let w = (user.pendingWithdraws || []).find(x => x.id == withdrawId);
+    if(!w || w.status !== 'PENDING'){
+      return bot.answerCallbackQuery(query.id, { text: "Already done!" });
+    }
+    if(action === "approve"){
+      if(w.amount > user.balance){
+        return bot.sendMessage(msg.chat.id, "❌ Balance illa! User balance: " + user.balance);
+      }
+      user.balance -= w.amount;
+      w.status = 'PAID';
+      if(user.WithdrawalHistory) {
+        let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount);
+        if(h) h.status = 'PAID';
+      }
+      await user.save();
+      await bot.sendMessage(userId, `✅ WITHDRAW APPROVED!\n${w.amount} PURE sent to ${w.wallet}\nNew Balance: ${user.balance}`);
+      await bot.sendMessage(msg.chat.id, `✅ Approved - ${w.amount} PURE to ${userId}\nWallet: ${w.wallet}\nIppo nee manual-a token anuppu, apram user ku Tx Hash anupu.`);
+    } else {
+      w.status = 'REJECTED';
+      if(user.WithdrawalHistory) {
+        let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount);
+        if(h) h.status = 'REJECTED';
+      }
+      await user.save();
+      await bot.sendMessage(userId, `❌ Withdraw Rejected - ${w.amount} PURE. Balance cut aagala, same balance than iruku.`);
+      await bot.sendMessage(msg.chat.id, `❌ Rejected - ${w.amount} PURE to ${userId}`);
+    }
+    bot.answerCallbackQuery(query.id, { text: "Done!" });
+  } catch(e){ console.log("Approve Error", e.message); }
+  return;
 }
-if (query.data === "confirm_withdraw") {
-bot.sendMessage(msg.chat.id, "Pay 0.1 TON fee. Then send screenshot. Your PURE will be sent to " + u.wallet)
+if (data === "change_wallet") {
+  bot.sendMessage(msg.chat.id, "Send your new wallet address")
+}
+if (data === "confirm_withdraw") {
+  let u = await getUser(query.from.id);
+  bot.sendMessage(msg.chat.id, "Pay 0.1 TON fee. Then send screenshot. Your PURE will be sent to " + u.wallet)
 }
 })
+
 bot.onText(/\/wallet/, (msg) => {
 bot.sendMessage(msg.chat.id, "Send your TON wallet address");
 });
