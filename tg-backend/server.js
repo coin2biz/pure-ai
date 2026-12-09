@@ -28,6 +28,20 @@ app.get('/api/total-miners', async (req, res) => {
   } catch(e){ res.json({ totalMiners: 0, totalMined: 0 }); }
 });
 
+// --- NEW: TOP 10 FOR MINIAPP ---
+app.get('/api/top', async (req, res) => {
+  try {
+    let top = await User.find().sort({balance:-1}).limit(10);
+    let list = top.map(u => ({
+      userId: u.userId,
+      balance: u.balance,
+      mined: u.mined,
+      referrals: u.referrals
+    }));
+    res.json({ top: list });
+  } catch(e){ res.json({ top: [] }); }
+});
+
 app.get('/api/mine', async (req, res) => {
 try {
 let user = await getUser(req.query.userId); let now = Date.now();
