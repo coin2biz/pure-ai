@@ -16,7 +16,7 @@ const token = process.env.BOT_TOKEN;
 const bot = new TelegramBot(token, { polling: true });
 
 app.get('/api/balance', async (req, res) => {
-try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine }); } catch(e){ res.json({ balance: 0 }); }
+try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine, wallet: user.wallet }); } catch(e){ res.json({ balance: 0 }); }
 });
 
 app.get('/api/total-miners', async (req, res) => {
@@ -28,16 +28,10 @@ app.get('/api/total-miners', async (req, res) => {
   } catch(e){ res.json({ totalMiners: 0, totalMined: 0 }); }
 });
 
-// --- NEW: TOP 10 FOR MINIAPP ---
 app.get('/api/top', async (req, res) => {
   try {
     let top = await User.find().sort({balance:-1}).limit(10);
-    let list = top.map(u => ({
-      userId: u.userId,
-      balance: u.balance,
-      mined: u.mined,
-      referrals: u.referrals
-    }));
+    let list = top.map(u => ({ userId: u.userId, balance: u.balance, mined: u.mined, referrals: u.referrals }));
     res.json({ top: list });
   } catch(e){ res.json({ top: [] }); }
 });
@@ -50,18 +44,33 @@ user.lastMine = now; user.balance += 50; user.mined += 50; await user.save();
 res.json({ ok: true, balance: user.balance });
 } catch(e){ res.json({ ok: false }); }
 });
+
 app.post('/api/add-balance', async (req, res) => {
 try {
 let user = await getUser(req.body.userId);
 let amt = parseInt(req.body.amount) || 0;
-user.balance += amt;
-user.mined += amt;
-await user.save();
+user.balance += amt; user.mined += amt; await user.save();
 res.json({ ok: true, balance: user.balance });
 } catch(e){ res.json({ ok: false, balance: 0 }); }
 });
 
-// --- SEMI-AUTOMATIC WITHDRAW - MiniApp ---
+// --- FIXED: WEBAPP KU THEVAIYANA MISSING APIs ---
+app.post('/api/save-wallet', async (req, res) => {
+try {
+let user = await getUser(req.body.userId);
+if(req.body.wallet) user.wallet = req.body.wallet;
+await user.save();
+res.json({ ok: true, wallet: user.wallet });
+} catch(e){ res.json({ ok: false }); }
+});
+
+app.get('/api/history', async (req, res) => {
+try {
+let user = await getUser(req.query.userId);
+res.json({ history: user.WithdrawalHistory || [], WithdrawalHistory: user.WithdrawalHistory || [] });
+} catch(e){ res.json({ history: [] }); }
+});
+
 app.post('/api/withdraw', async (req, res) => {
 try {
 let user = await getUser(req.body.userId);
@@ -69,14 +78,12 @@ let amt = parseInt(req.body.amount) || 0;
 if(req.body.wallet) user.wallet = req.body.wallet;
 if (amt < 10000) return res.json({ ok: false, balance: user.balance, msg: "Min 10000 PURE" });
 if (amt > user.balance) return res.json({ ok: false, balance: user.balance, msg: "Low Balance" });
-
 let withdrawId = Date.now().toString();
 if (!user.pendingWithdraws) user.pendingWithdraws = [];
 user.pendingWithdraws.push({ id: withdrawId, amount: amt, wallet: user.wallet, status: 'PENDING', date: new Date() });
 if (!user.WithdrawalHistory) user.WithdrawalHistory = [];
 user.WithdrawalHistory.push({ amount: amt, date: new Date(), status: 'PENDING' });
 await user.save();
-
 try {
 await bot.sendMessage(process.env.ADMIN_ID, `🔔 NEW WITHDRAW - APPROVE PANNIYA?\n\nUser ID: ${req.body.userId}\nAmount: ${amt} PURE\nWallet: ${user.wallet || "Not Set"}\nBalance: ${user.balance}\nID: ${withdrawId}`,
 { reply_markup: { inline_keyboard: [
@@ -89,31 +96,18 @@ res.json({ ok: true, balance: user.balance, msg: "Withdraw Request Sent! Admin a
 });
 
 app.post('/api/fix-my-balance', async (req, res) => {
-try {
-let user = await getUser(req.body.userId);
-res.json({ ok: true, balance: user.balance });
-} catch(e){ res.json({ ok: false, balance: 0 }); }
+try { let user = await getUser(req.body.userId); res.json({ ok: true, balance: user.balance }); } catch(e){ res.json({ ok: false, balance: 0 }); }
 });
 console.log("Bot started @pureaitoken");
 app.get('/reward', async (req, res) => {
 try {
-const userId = req.query.userId;
-if (!userId) return res.send("No user");
-let user = await getUser(userId);
-user.balance += 10;
-await user.save();
-try {
-bot.sendMessage(userId, "Ad Completed! +10 PURE added!\n/balance - Check balance");
-} catch (e) {}
+const userId = req.query.userId; if (!userId) return res.send("No user");
+let user = await getUser(userId); user.balance += 10; await user.save();
+try { bot.sendMessage(userId, "Ad Completed! +10 PURE added!\n/balance - Check balance"); } catch (e) {}
 res.send("OK");
-} catch (e) {
-console.log("Reward Error", e.message);
-res.send("Error");
-}
+} catch (e) { console.log("Reward Error", e.message); res.send("Error"); }
 });
-mongoose.connect(process.env.MONGODB_URI)
-.then(() => console.log("MongoDB Connected - Permanent Storage!"))
-.catch(e => console.log("Mongo Error", e));
+mongoose.connect(process.env.MONGODB_URI).then(() => console.log("MongoDB Connected - Permanent Storage!")).catch(e => console.log("Mongo Error", e));
 const UserSchema = new mongoose.Schema({
 userId: { type: String, unique: true },
 balance: { type: Number, default: 0 },
@@ -135,162 +129,69 @@ pendingUserGets: { type: Number, default: 0 }
 const User = mongoose.model('User', UserSchema);
 async function getUser(id) {
 let user = await User.findOne({ userId: id.toString() });
-if (!user) {
-user = await User.create({ userId: id.toString(), balance: 10 });
-}
+if (!user) { user = await User.create({ userId: id.toString(), balance: 10 }); }
 return user;
 }
 bot.onText(/\/start(?: (.+))?/, async (msg, match) => {
-const chatId = msg.chat.id;
-const userId = msg.from.id;
-const referredBy = match[1];
+const chatId = msg.chat.id; const userId = msg.from.id; const referredBy = match[1];
 let user = await getUser(userId);
 if (referredBy && referredBy != userId && !user.referred) {
-user.referred = true;
-await user.save();
-let refUser = await getUser(referredBy);
-refUser.referrals += 1;
-refUser.balance += 50;
-await refUser.save();
+user.referred = true; await user.save();
+let refUser = await getUser(referredBy); refUser.referrals += 1; refUser.balance += 50; await refUser.save();
 try { bot.sendMessage(referredBy, "🎉 New referral! +50 PURE"); } catch(e) {}
 }
-bot.sendMessage(chatId,
-"Welcome to PURE AI Token! 🚀\n\n" +
-"💎 Mine, Refer, Earn. Web3 Revolution!\n\n" +
-"/mine - Mine 50 PURE\n" +
-"/stats - Total Miners Live Stats\n" +
-"/balance - Check balance\n" +
-"/referral - Get your link\n" +
-"/wallet - Set TON wallet\n" +
-"/history - withdrawal history\n" +
-"/withdraw - withdraw PURE\n" +
-"/top - Top holders 🏆\n" +
-"/daily - Daily Bonus 🎁\n" +
-"/card - View Your Virtual PURE Card 💳\n" +
-"/stake - Stake PURE & Earn 20% Extra PURE (Min 5000) 💎\n" +
-"/staking - View your active stakes 📊\n" +
-"/unstake - Claim your staking rewards 💰\n" +
-"✅ Contract: EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf\n" +
-"📢 Official: https://t.me/pureaiofficial\n" +
-"🤖 Bot: https://t.me/pureaitoken_bot\n" +
-"🐦 X: https://x.com/pureaitoken"
-);
+bot.sendMessage(chatId, "Welcome to PURE AI Token! 🚀\n\n💎 Mine, Refer, Earn. Web3 Revolution!\n\n/mine - Mine 50 PURE\n/stats - Total Miners Live Stats\n/balance - Check balance\n/referral - Get your link\n/wallet - Set TON wallet\n/history - withdrawal history\n/withdraw - withdraw PURE\n/top - Top holders 🏆\n/daily - Daily Bonus 🎁\n/card - View Your Virtual PURE Card 💳\n/stake - Stake PURE & Earn 20% Extra PURE (Min 5000) 💎\n/staking - View your active stakes 📊\n/unstake - Claim your staking rewards 💰\n✅ Contract: EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf\n📢 Official: https://t.me/pureaiofficial\n🤖 Bot: https://t.me/pureaitoken_bot\n🐦 X: https://x.com/pureaitoken");
 });
 const Jimp = require('jimp');
 const axios = require('axios');
 bot.onText(/\/card/, async (msg) => {
 try {
-let user = await getUser(msg.from.id);
-let totalStaked = 0;
-if (user.stakes && user.stakes.length > 0) {
-user.stakes.forEach(s => { if (!s.claimed) totalStaked += s.amount; });
-}
-if (totalStaked < 5000) {
-return bot.sendMessage(msg.chat.id, "❌ Minimum 5000 PURE stake pannanum pa.");
-}
-let name = msg.from.first_name || "USER";
-let idText = "PURE" + msg.from.id;
-let stakeText = totalStaked + " PURE";
+let user = await getUser(msg.from.id); let totalStaked = 0;
+if (user.stakes && user.stakes.length > 0) { user.stakes.forEach(s => { if (!s.claimed) totalStaked += s.amount; }); }
+if (totalStaked < 5000) { return bot.sendMessage(msg.chat.id, "❌ Minimum 5000 PURE stake pannanum pa."); }
+let name = msg.from.first_name || "USER"; let idText = "PURE" + msg.from.id; let stakeText = totalStaked + " PURE";
 let CARD_TEMPLATE = "https://files.catbox.moe/9x2ec2.jpg";
 let caption = `👤 Holder : ${name}\n🆔 ID : ${idText}\n💰 Stake : ${stakeText}\n✅ Status : ACTIVE\n💎 Type : LIVE Virtual Card`;
 await bot.sendPhoto(msg.chat.id, CARD_TEMPLATE, { caption: caption });
-} catch (e) {
-console.log("CARD ERROR:", e.message);
-return bot.sendMessage(msg.chat.id, "Card anuppa mudiyala pa, thirumba try pannunga pa.");
-}
+} catch (e) { console.log("CARD ERROR:", e.message); return bot.sendMessage(msg.chat.id, "Card anuppa mudiyala pa, thirumba try pannunga pa."); }
 });
 bot.onText(/\/mine/, async (msg) => {
-let user = await getUser(msg.from.id);
-let now = Date.now();
-if (user.lastMine && now - user.lastMine < 14400000) {
-return bot.sendMessage(msg.chat.id, "⏳ Wait 4 hour to mine again! you got 50 PURE");
-}
-user.lastMine = now;
-user.balance += 50;
-user.mined += 50;
-await user.save();
+let user = await getUser(msg.from.id); let now = Date.now();
+if (user.lastMine && now - user.lastMine < 14400000) { return bot.sendMessage(msg.chat.id, "⏳ Wait 4 hour to mine again! you got 50 PURE"); }
+user.lastMine = now; user.balance += 50; user.mined += 50; await user.save();
 bot.sendMessage(msg.chat.id, "⛏️ Mined 50 PURE! Balance: " + user.balance);
 });
-bot.onText(/\/balance/, async (msg) => {
-let u = await getUser(msg.from.id);
-bot.sendMessage(msg.chat.id, "💰 Balance: " + u.balance + " PURE\nMined: " + u.mined + "\nReferrals: " + u.referrals);
-});
-bot.onText(/\/referral/, async (msg) => {
-let userId = msg.from.id;
-await getUser(userId);
-let link = "https://t.me/pureaitoken_bot?start=" + userId;
-bot.sendMessage(msg.chat.id, "🔗 Your link:\n" + link + "\n\nEarn 50 PURE per referral!");
-});
-bot.onText(/\/top/, async (msg) => {
-let top = await User.find().sort({balance:-1}).limit(10);
-let t = "🏆 TOP 10 PURE HOLDERS 🏆\n\n";
-for(let i=0;i<top.length;i++){
-t += (i+1) + ". User " + String(top[i].userId).slice(-4) + " - " + top[i].balance + " PURE\n";
-}
-bot.sendMessage(msg.chat.id, t);
-});
-bot.onText(/\/stats/, async (msg) => {
-let totalMiners = await User.countDocuments();
-let totalMinedData = await User.aggregate([{ $group: { _id: null, total: { $sum: "$mined" } } }]);
-let totalMined = totalMinedData.length > 0 ? totalMinedData[0].total : 0;
-bot.sendMessage(msg.chat.id, `📊 PURE AI TOKEN - Live Stats\n\n👥 Total Miners: ${totalMiners.toLocaleString()}\n⛏️ Total Mined: ${totalMined.toLocaleString()} PURE\n💎 Join & Mine 50 PURE Every 4 hours!`);
-});
+bot.onText(/\/balance/, async (msg) => { let u = await getUser(msg.from.id); bot.sendMessage(msg.chat.id, "💰 Balance: " + u.balance + " PURE\nMined: " + u.mined + "\nReferrals: " + u.referrals); });
+bot.onText(/\/referral/, async (msg) => { let userId = msg.from.id; await getUser(userId); let link = "https://t.me/pureaitoken_bot?start=" + userId; bot.sendMessage(msg.chat.id, "🔗 Your link:\n" + link + "\n\nEarn 50 PURE per referral!"); });
+bot.onText(/\/top/, async (msg) => { let top = await User.find().sort({balance:-1}).limit(10); let t = "🏆 TOP 10 PURE HOLDERS 🏆\n\n"; for(let i=0;i<top.length;i++){ t += (i+1) + ". User " + String(top[i].userId).slice(-4) + " - " + top[i].balance + " PURE\n"; } bot.sendMessage(msg.chat.id, t); });
+bot.onText(/\/stats/, async (msg) => { let totalMiners = await User.countDocuments(); let totalMinedData = await User.aggregate([{ $group: { _id: null, total: { $sum: "$mined" } } }]); let totalMined = totalMinedData.length > 0 ? totalMinedData[0].total : 0; bot.sendMessage(msg.chat.id, `📊 PURE AI TOKEN - Live Stats\n\n👥 Total Miners: ${totalMiners.toLocaleString()}\n⛏️ Total Mined: ${totalMined.toLocaleString()} PURE\n💎 Join & Mine 50 PURE Every 4 hours!`); });
 bot.onText(/\/daily/, async (msg) => {
 try {
-let user = await getUser(msg.from.id);
-let now = Date.now();
-if(user.lastDaily){
-let diff = now - new Date(user.lastDaily).getTime();
-if(diff < 24*60*60*1000){
-let hoursLeft = Math.ceil((24*60*60*1000 - diff) / (1000*60*60));
-return bot.sendMessage(msg.chat.id, "⏰ Already claimed! Come back after " + hoursLeft + " hours! ⏰");
-}
-}
-user.balance += 50;
-user.lastDaily = new Date();
-await user.save();
-bot.sendMessage(msg.chat.id, "🎁 DAILY BONUS CLAIMED! +50 PURE! 🎁\n\nNew Balance: " + user.balance + " PURE\nCome back tomorrow!");
+let user = await getUser(msg.from.id); let now = Date.now();
+if(user.lastDaily){ let diff = now - new Date(user.lastDaily).getTime(); if(diff < 24*60*60*1000){ let hoursLeft = Math.ceil((24*60*60*1000 - diff) / (1000*60*60)); return bot.sendMessage(msg.chat.id, "⏰ Already claimed! Come back after " + hoursLeft + " hours! ⏰"); } }
+user.balance += 50; user.lastDaily = new Date(); await user.save(); bot.sendMessage(msg.chat.id, "🎁 DAILY BONUS CLAIMED! +50 PURE! 🎁\n\nNew Balance: " + user.balance + " PURE\nCome back tomorrow!");
 } catch(e){ console.log(e); }
 });
 bot.onText(/\/stake/, async (msg) => {
-let user = await getUser(msg.from.id);
-let args = msg.text.split(" ");
-if(args.length >= 3){
-let amt = parseInt(args[1]); let d = parseInt(args[2]);
-return doStake(msg.chat.id, user, amt, d);
-}
-user.stakingState = "awaiting_amount"; await user.save();
-bot.sendMessage(msg.chat.id, `💎 *PURE STAKING*\nBalance: ${user.balance} PURE\nMin: 5000\n\nAmount :\nEx: 5000`, {parse_mode:"Markdown"});
+let user = await getUser(msg.from.id); let args = msg.text.split(" ");
+if(args.length >= 3){ let amt = parseInt(args[1]); let d = parseInt(args[2]); return doStake(msg.chat.id, user, amt, d); }
+user.stakingState = "awaiting_amount"; await user.save(); bot.sendMessage(msg.chat.id, `💎 *PURE STAKING*\nBalance: ${user.balance} PURE\nMin: 5000\n\nAmount :\nEx: 5000`, {parse_mode:"Markdown"});
 });
 bot.onText(/\/staking/, async (msg) => {
-let user = await getUser(msg.from.id);
-if(!user.stakes || user.stakes.length==0) return bot.sendMessage(msg.chat.id, "📊 No stakes! /stake 💎");
-let txt = `📊 *YOUR STAKES* 💎\n\n`;
-user.stakes.forEach((s,i)=>{
-let matured = Date.now() >= s.end;
-let st = s.claimed ? "✅ CLAIMED" : matured ? "🟢 READY /unstake" : "🟡 LOCKED";
-txt+=`${i+1}. ${s.amount} | ${s.days}D | +${s.reward} | ${st}\n\n`;
-});
-bot.sendMessage(msg.chat.id, txt, {parse_mode:"Markdown"});
+let user = await getUser(msg.from.id); if(!user.stakes || user.stakes.length==0) return bot.sendMessage(msg.chat.id, "📊 No stakes! /stake 💎");
+let txt = `📊 *YOUR STAKES* 💎\n\n`; user.stakes.forEach((s,i)=>{ let matured = Date.now() >= s.end; let st = s.claimed ? "✅ CLAIMED" : matured ? "🟢 READY /unstake" : "🟡 LOCKED"; txt+=`${i+1}. ${s.amount} | ${s.days}D | +${s.reward} | ${st}\n\n`; }); bot.sendMessage(msg.chat.id, txt, {parse_mode:"Markdown"});
 });
 bot.onText(/\/unstake/, async (msg) => {
-let user = await getUser(msg.from.id);
-let claimable = user.stakes.filter(s=>!s.claimed && Date.now()>=s.end);
+let user = await getUser(msg.from.id); let claimable = user.stakes.filter(s=>!s.claimed && Date.now()>=s.end);
 if(claimable.length==0) return bot.sendMessage(msg.chat.id, "⏳ No matured stakes! /staking check");
-let total=0; claimable.forEach(s=>{total+=s.total; s.claimed=true;});
-user.balance+=total; await user.save();
-bot.sendMessage(msg.chat.id, `💰 *UNSTAKED!* 🎉\n+${total} PURE added to balance!\n/balance check`, {parse_mode:"Markdown"});
+let total=0; claimable.forEach(s=>{total+=s.total; s.claimed=true;}); user.balance+=total; await user.save(); bot.sendMessage(msg.chat.id, `💰 *UNSTAKED!* 🎉\n+${total} PURE added to balance!\n/balance check`, {parse_mode:"Markdown"});
 });
 async function doStake(chatId, user, amount, days){
 if(amount < 5000) return bot.sendMessage(chatId, "❌ Min 5000 PURE!");
 if(amount > user.balance) return bot.sendMessage(chatId, `❌ Balance low! Have ${user.balance}`);
 if(![7,30,100].includes(days)) return bot.sendMessage(chatId, "❌ Days: 7, 30 or 100 only");
-let rates = {7:0.10,30:0.40,100:2.0};
-let reward = amount * rates[days];
-let total = amount + reward;
-user.balance -= amount;
-user.stakes.push({amount, reward, total, days, start: Date.now(), end: Date.now() + days*86400000, claimed:false});
-user.stakingState=""; user.tempStakeAmount=0; await user.save();
+let rates = {7:0.10,30:0.40,100:2.0}; let reward = amount * rates[days]; let total = amount + reward;
+user.balance -= amount; user.stakes.push({amount, reward, total, days, start: Date.now(), end: Date.now() + days*86400000, claimed:false}); user.stakingState=""; user.tempStakeAmount=0; await user.save();
 bot.sendMessage(chatId, `✅ *STAKED!* 💎\nAmount: ${amount}\nLock: ${days}D\nReward: ${reward} (${rates[days]*100}%)\nReturn: ${total}\n\n/staking`, {parse_mode:"Markdown"});
 }
 bot.on("message", async (msg) => {
@@ -309,129 +210,50 @@ let amt=user.tempStakeAmount; user.stakingState=""; user.tempStakeAmount=0; awai
 return doStake(msg.chat.id, user, amt, d);
 }
 });
-
-// --- BOT /withdraw - Semi-Automatic ---
 bot.onText(/\/withdraw/, async (msg) => {
 let u = await getUser(msg.from.id);
-if (u.balance < 10000) {
-return bot.sendMessage(msg.chat.id, "Your balance is " + u.balance + " PURE.\nMinimum withdraw is 10000 PURE.\nYou need " + (10000 - u.balance) + " more PURE to withdraw.")
-}
+if (u.balance < 10000) { return bot.sendMessage(msg.chat.id, "Your balance is " + u.balance + " PURE.\nMinimum withdraw is 10000 PURE.\nYou need " + (10000 - u.balance) + " more PURE to withdraw.") }
 if (!u.wallet) return bot.sendMessage(msg.chat.id, "First set wallet - /wallet la wallet anupu da");
-let withdrawId = Date.now().toString();
-if (!u.pendingWithdraws) u.pendingWithdraws = [];
-u.pendingWithdraws.push({ id: withdrawId, amount: 10000, wallet: u.wallet, status: 'PENDING', date: new Date() });
-await u.save();
-try {
-await bot.sendMessage(process.env.ADMIN_ID, `🔔 NEW WITHDRAW (BOT) - APPROVE PANNIYA?\n\nUser ID: ${msg.from.id}\nName: ${msg.from.first_name}\nAmount: 10000 PURE\nWallet: ${u.wallet}\nBalance: ${u.balance}\nID: ${withdrawId}`,
-{ reply_markup: { inline_keyboard: [
-[{ text: "✅ APPROVE", callback_data: "approve_" + withdrawId + "_" + msg.from.id }],
-[{ text: "❌ REJECT", callback_data: "reject_" + withdrawId + "_" + msg.from.id }]
-]}});
-} catch(e) {}
+let withdrawId = Date.now().toString(); if (!u.pendingWithdraws) u.pendingWithdraws = [];
+u.pendingWithdraws.push({ id: withdrawId, amount: 10000, wallet: u.wallet, status: 'PENDING', date: new Date() }); await u.save();
+try { await bot.sendMessage(process.env.ADMIN_ID, `🔔 NEW WITHDRAW (BOT) - APPROVE PANNIYA?\n\nUser ID: ${msg.from.id}\nName: ${msg.from.first_name}\nAmount: 10000 PURE\nWallet: ${u.wallet}\nBalance: ${u.balance}\nID: ${withdrawId}`, { reply_markup: { inline_keyboard: [[{ text: "✅ APPROVE", callback_data: "approve_" + withdrawId + "_" + msg.from.id }],[{ text: "❌ REJECT", callback_data: "reject_" + withdrawId + "_" + msg.from.id }]]}}); } catch(e) {}
 bot.sendMessage(msg.chat.id, `Withdraw request sent! 10000 PURE PENDING.\nAdmin approve pannuna apram Balance cut aagum.\nWallet: ${u.wallet}`);
 });
-
 bot.onText(/\/confirm_wallet/, async (msg) => {
-let u = await getUser(msg.from.id)
-if (!u.wallet) {
-return bot.sendMessage(msg.chat.id, "First send your wallet with /wallet command")
-}
-let withdrawAmount = 10000
-let feeTon = "0.1 TON"
-bot.sendMessage(msg.chat.id,
-"Confirm Your Withdrawal\n\n" +
-"Wallet - " + u.wallet + "\n" +
-"Amount - " + withdrawAmount + " PURE\n" +
-"Fee - " + feeTon + "\n" +
-"You will get - " + withdrawAmount + " PURE\n\n" +
-"Wallet is correct. Pay 0.1 TON fee to admin wallet.\n" +
-"Admin Wallet - UQAEDooFclpORMBH4KHniCJq1O46wEyJ1hGzudZjXpR4P6Bg \n\n" +
-"After payment, send screenshot to admin.",
-{
-reply_markup: {
-inline_keyboard: [
-[{ text: "Confirm Withdraw", callback_data: "confirm_withdraw" }],
-[{ text: "Change Wallet", callback_data: "change_wallet" }]
-]
-}
+let u = await getUser(msg.from.id); if (!u.wallet) { return bot.sendMessage(msg.chat.id, "First send your wallet with /wallet command") }
+let withdrawAmount = 10000; let feeTon = "0.1 TON";
+bot.sendMessage(msg.chat.id, "Confirm Your Withdrawal\n\nWallet - " + u.wallet + "\nAmount - " + withdrawAmount + " PURE\nFee - " + feeTon + "\nYou will get - " + withdrawAmount + " PURE\n\nWallet is correct. Pay 0.1 TON fee to admin wallet.\nAdmin Wallet - UQAEDooFclpORMBH4KHniCJq1O46wEyJ1hGzudZjXpR4P6Bg \n\nAfter payment, send screenshot to admin.", { reply_markup: { inline_keyboard: [[{ text: "Confirm Withdraw", callback_data: "confirm_withdraw" }],[{ text: "Change Wallet", callback_data: "change_wallet" }]] } })
 })
-})
-
-// --- APPROVE / REJECT HANDLER ---
 bot.on("callback_query", async (query) => {
-let msg = query.message;
-let data = query.data || "";
-// Approve / Reject
+let msg = query.message; let data = query.data || "";
 if (data.startsWith("approve_") || data.startsWith("reject_")) {
   try {
-    let parts = data.split("_");
-    let action = parts[0];
-    let withdrawId = parts[1];
-    let userId = parts[2];
-    let user = await getUser(userId);
-    let w = (user.pendingWithdraws || []).find(x => x.id == withdrawId);
-    if(!w || w.status !== 'PENDING'){
-      return bot.answerCallbackQuery(query.id, { text: "Already done!" });
-    }
+    let parts = data.split("_"); let action = parts[0]; let withdrawId = parts[1]; let userId = parts[2];
+    let user = await getUser(userId); let w = (user.pendingWithdraws || []).find(x => x.id == withdrawId);
+    if(!w || w.status !== 'PENDING'){ return bot.answerCallbackQuery(query.id, { text: "Already done!" }); }
     if(action === "approve"){
-      if(w.amount > user.balance){
-        return bot.sendMessage(msg.chat.id, "❌ Balance illa! User balance: " + user.balance);
-      }
-      user.balance -= w.amount;
-      w.status = 'PAID';
-      if(user.WithdrawalHistory) {
-        let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount);
-        if(h) h.status = 'PAID';
-      }
-      await user.save();
-      await bot.sendMessage(userId, `✅ WITHDRAW APPROVED!\n${w.amount} PURE sent to ${w.wallet}\nNew Balance: ${user.balance}`);
-      await bot.sendMessage(msg.chat.id, `✅ Approved - ${w.amount} PURE to ${userId}\nWallet: ${w.wallet}\nIppo nee manual-a token anuppu, apram user ku Tx Hash anupu.`);
+      if(w.amount > user.balance){ return bot.sendMessage(msg.chat.id, "❌ Balance illa! User balance: " + user.balance); }
+      user.balance -= w.amount; w.status = 'PAID';
+      if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount); if(h) h.status = 'PAID'; }
+      await user.save(); await bot.sendMessage(userId, `✅ WITHDRAW APPROVED!\n${w.amount} PURE sent to ${w.wallet}\nNew Balance: ${user.balance}`); await bot.sendMessage(msg.chat.id, `✅ Approved - ${w.amount} PURE to ${userId}\nWallet: ${w.wallet}\nIppo nee manual-a token anuppu, apram user ku Tx Hash anupu.`);
     } else {
       w.status = 'REJECTED';
-      if(user.WithdrawalHistory) {
-        let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount);
-        if(h) h.status = 'REJECTED';
-      }
-      await user.save();
-      await bot.sendMessage(userId, `❌ Withdraw Rejected - ${w.amount} PURE. Balance cut aagala, same balance than iruku.`);
-      await bot.sendMessage(msg.chat.id, `❌ Rejected - ${w.amount} PURE to ${userId}`);
+      if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount); if(h) h.status = 'REJECTED'; }
+      await user.save(); await bot.sendMessage(userId, `❌ Withdraw Rejected - ${w.amount} PURE. Balance cut aagala, same balance than iruku.`); await bot.sendMessage(msg.chat.id, `❌ Rejected - ${w.amount} PURE to ${userId}`);
     }
     bot.answerCallbackQuery(query.id, { text: "Done!" });
-  } catch(e){ console.log("Approve Error", e.message); }
-  return;
+  } catch(e){ console.log("Approve Error", e.message); } return;
 }
-if (data === "change_wallet") {
-  bot.sendMessage(msg.chat.id, "Send your new wallet address")
-}
-if (data === "confirm_withdraw") {
-  let u = await getUser(query.from.id);
-  bot.sendMessage(msg.chat.id, "Pay 0.1 TON fee. Then send screenshot. Your PURE will be sent to " + u.wallet)
-}
+if (data === "change_wallet") { bot.sendMessage(msg.chat.id, "Send your new wallet address") }
+if (data === "confirm_withdraw") { let u = await getUser(query.from.id); bot.sendMessage(msg.chat.id, "Pay 0.1 TON fee. Then send screenshot. Your PURE will be sent to " + u.wallet) }
 })
-
-bot.onText(/\/wallet/, (msg) => {
-bot.sendMessage(msg.chat.id, "Send your TON wallet address");
-});
-bot.onText(/^(UQ|EQ)[A-Za-z0-9-_]+$/, async (msg) => {
-let u = await getUser(msg.from.id);
-u.wallet = msg.text;
-u.stakingState = "none";
-u.withdrawState = "none";
-u.tempStakeAmount = 0;
-await u.save();
-bot.sendMessage(msg.chat.id, "Wallet Saved Successfully");
-});
+bot.onText(/\/wallet/, (msg) => { bot.sendMessage(msg.chat.id, "Send your TON wallet address"); });
+bot.onText(/^(UQ|EQ)[A-Za-z0-9-_]+$/, async (msg) => { let u = await getUser(msg.from.id); u.wallet = msg.text; u.stakingState = "none"; u.withdrawState = "none"; u.tempStakeAmount = 0; await u.save(); bot.sendMessage(msg.chat.id, "Wallet Saved Successfully"); });
 bot.onText(/\/history/, async (msg) => {
 let u = await getUser(msg.from.id);
-if (!u.withdrawHistory || u.withdrawHistory.length === 0) {
-return bot.sendMessage(msg.chat.id, "No withdrawal history yet");
-}
-let txt = "Withdrawal History\n\n";
-let list = u.withdrawHistory.slice(-5);
-for (let i = 0; i < list.length; i++) {
-let h = list[i];
-txt += (i + 1) + ". Amount: " + h.amount + " | Fee: " + h.fee + " | You Got: " + h.userGets + " | Balance: " + h.newBalance + "\n";
-}
+if (!u.WithdrawalHistory || u.WithdrawalHistory.length === 0) { return bot.sendMessage(msg.chat.id, "No withdrawal history yet"); }
+let txt = "Withdrawal History\n\n"; let list = u.WithdrawalHistory.slice(-5);
+for (let i = 0; i < list.length; i++) { let h = list[i]; txt += (i + 1) + ". Amount: " + h.amount + " | Status: " + h.status + "\n"; }
 bot.sendMessage(msg.chat.id, txt);
 });
 bot.on('polling_error', (e) => console.log(e));
