@@ -54,7 +54,6 @@ res.json({ ok: true, balance: user.balance });
 } catch(e){ res.json({ ok: false, balance: 0 }); }
 });
 
-// --- FIXED: WEBAPP KU THEVAIYANA MISSING APIs ---
 app.post('/api/save-wallet', async (req, res) => {
 try {
 let user = await getUser(req.body.userId);
@@ -140,7 +139,7 @@ user.referred = true; await user.save();
 let refUser = await getUser(referredBy); refUser.referrals += 1; refUser.balance += 50; await refUser.save();
 try { bot.sendMessage(referredBy, "🎉 New referral! +50 PURE"); } catch(e) {}
 }
-bot.sendMessage(chatId, "Welcome to PURE AI Token! 🚀\n\n💎 Mine, Refer, Earn. Web3 Revolution!\n\n/mine - Mine 50 PURE\n/stats - Total Miners Live Stats\n/balance - Check balance\n/referral - Get your link\n/wallet - Set TON wallet\n/history - withdrawal history\n/withdraw - withdraw PURE\n/top - Top holders 🏆\n/daily - Daily Bonus 🎁\n/card - View Your Virtual PURE Card 💳\n/stake - Stake PURE & Earn 20% Extra PURE (Min 5000) 💎\n/staking - View your active stakes 📊\n/unstake - Claim your staking rewards 💰\n✅ Contract: EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf\n📢 Official: https://t.me/pureaiofficial\n🤖 Bot: https://t.me/pureaitoken_bot\n🐦 X: https://x.com/pureaitoken");
+bot.sendMessage(chatId, "Welcome to PURE AI Token! 🚀\n\n💎 Mine, Refer, Earn. Web3 Revolution!\n\n/mine - Mine 50 PURE\n/stats - Total Miners Live Stats\n/balance - Check balance\n/referral - Get your link\n/wallet - Set TON wallet\n/history - withdrawal history\n/withdraw - withdraw PURE\n/top - Top holders 🏆\n/daily - Daily Bonus 🎁\n/card - View Your Virtual PURE Card 💳\n/stake - Stake PURE & Earn 20% Extra PURE (Min 5000) 💎\n/staking - View your active stakes 📊\n/unstake - Claim your staking rewards 💰\n✅ Contract: EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf\n📢 Official: https://t.me/pureaiofficialchannel\n🤖 Bot: https://t.me/pureaitoken_bot\n🐦 X: https://x.com/pureaitoken");
 });
 const Jimp = require('jimp');
 const axios = require('axios');
@@ -236,6 +235,10 @@ if (data.startsWith("approve_") || data.startsWith("reject_")) {
       user.balance -= w.amount; w.status = 'PAID';
       if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount); if(h) h.status = 'PAID'; }
       await user.save(); await bot.sendMessage(userId, `✅ WITHDRAW APPROVED!\n${w.amount} PURE sent to ${w.wallet}\nNew Balance: ${user.balance}`); await bot.sendMessage(msg.chat.id, `✅ Approved - ${w.amount} PURE to ${userId}\nWallet: ${w.wallet}\nIppo nee manual-a token anuppu, apram user ku Tx Hash anupu.`);
+      // --- LIVE PAYOUT POST TO CHANNEL ---
+      try {
+        await bot.sendMessage('@pureaiofficialchannel', `✅ Withdrawal Paid!\n\n👤 User ID: ${userId}\n💰 Amount: ${w.amount} PURE\n🔗 Wallet: ${w.wallet}\n⛏️ Start Mining: @pureaitoken_bot`);
+      } catch(e) { console.log("Channel Post Error", e.message); }
     } else {
       w.status = 'REJECTED';
       if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount); if(h) h.status = 'REJECTED'; }
