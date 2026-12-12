@@ -39,7 +39,20 @@ app.post('/api/save-name', async (req,res)=>{
     res.json({ok:true});
   }catch(e){ res.json({ok:false}); }
 });
-  
+bot.onText(/\/broadcast (.+)/, async (msg, match) => {
+  if (String(msg.from.id) !== ADMIN_ID) return;
+  let text = match[1];
+  let users = await User.find({});
+  let sent = 0;
+  for (let u of users) {
+    try {
+      await bot.sendMessage(u.userId, text);
+      sent++;
+      await new Promise(r => setTimeout(r, 50));
+    } catch(e) {}
+  }
+  bot.sendMessage(msg.chat.id, `Broadcast Done Sent to ${sent} users`);
+}); 
 app.get('/api/balance', async (req, res) => {
 try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine, wallet: user.wallet }); } catch(e){ res.json({ balance: 0 }); }
 });
