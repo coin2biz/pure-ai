@@ -53,6 +53,29 @@ bot.onText(/\/broadcast (.+)/, async (msg, match) => {
   }
   bot.sendMessage(msg.chat.id, `Broadcast Done Sent to ${sent} users`);
 }); 
+// WITHDRAW LIST
+bot.onText(/\/withdraws/, async (msg) => {
+  if (String(msg.from.id) !== ADMIN_ID) return;
+  try {
+    let list = await Withdraw.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(20);
+    if (!list.length) return bot.sendMessage(msg.chat.id, 'No Pending Withdraws ✅');
+    let text = '⏳ PENDING WITHDRAWS:\n\n';
+    list.forEach((w, i) => {
+      text += `${i+1}. ID: ${w.userId} | ${w.amount} PURE\nWallet: ${w.wallet}\n\n`;
+    });
+    bot.sendMessage(msg.chat.id, text);
+  } catch(e) { bot.sendMessage(msg.chat.id, 'Withdraw model illa. Withdraw code-a anuppu, naan fix pannuren.'); }
+});
+
+// DAILY STATS
+bot.onText(/\/stats/, async (msg) => {
+  if (String(msg.from.id) !== ADMIN_ID) return;
+  let total = await User.countDocuments();
+  let walletReady = await User.countDocuments({ walletAddress: { $exists: true, $ne: '' } });
+  let totalBalance = await User.aggregate([{ $group: { _id: null, total: { $sum: '$balance' } } }]);
+  let bal = totalBalance.length ? totalBalance[0].total : 0;
+  bot.sendMessage(msg.chat.id, `📊 DAILY STATS\n\n👥 Total Users: ${total}\n💳 Wallet Ready: ${walletReady}\n💰 Total PURE in Users: ${Math.floor(bal).toLocaleString()}`);
+});
 app.get('/api/balance', async (req, res) => {
 try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine, wallet: user.wallet }); } catch(e){ res.json({ balance: 0 }); }
 });
