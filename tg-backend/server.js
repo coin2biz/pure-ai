@@ -76,7 +76,8 @@ bot.onText(/\/today/, async (msg) => {
 
   let today = new Date();
   today.setHours(0,0,0,0);
-  let todayActive = await User.countDocuments({ updatedAt: { $gte: today } });
+  let todayActive = await User.countDocuments({ $or: [ { updatedAt: { $gte: today } }, { lastClaim: { $gte: today } }, { lastMining: { $gte: today } }, { lastActive: { $gte: today } }, { lastMiningTime: { $gte: today } } ]});
+  
 
   bot.sendMessage(msg.chat.id, `📊 TODAY\n\n👥 Total Users: ${total}\n🟢 Today Active: ${todayActive}\n💳 Wallet Ready: ${walletReady}\n💰 Total PURE in Users: ${Math.floor(bal).toLocaleString()}`);
 });
