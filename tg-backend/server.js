@@ -54,7 +54,7 @@ bot.onText(/\/broadcast (.+)/, async (msg, match) => {
   bot.sendMessage(msg.chat.id, `Broadcast Done Sent to ${sent} users`);
 }); 
 // WITHDRAW LIST
-bot.onText(/\/withdraws/, async (msg) => {
+bot.onText(/\/withdraw$/, async (msg) => {
   if (String(msg.from.id) !== ADMIN_ID) return;
   try {
     let list = await Withdraw.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(20);
@@ -63,7 +63,7 @@ bot.onText(/\/withdraws/, async (msg) => {
     list.forEach((w, i) => {
       text += `${i+1}. ID: ${w.userId} | ${w.amount} PURE\nWallet: ${w.wallet}\n\n`;
     });
-    bot.sendMessage(msg.chat.id, text);
+    bot.sendMessage(msg.chatid, text);
   } catch(e) { bot.sendMessage(msg.chat.id, 'Withdraw model illa. Withdraw code-a anuppu, naan fix pannuren.'); }
 });
 // DAILY STATS
