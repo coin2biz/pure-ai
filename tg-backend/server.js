@@ -54,7 +54,7 @@ bot.onText(/\/broadcast (.+)/, async (msg, match) => {
   bot.sendMessage(msg.chat.id, `Broadcast Done Sent to ${sent} users`);
 }); 
 // WITHDRAW LIST
-bot.onText(/\/withdraw$/, async (msg) => {
+bot.onText(/\/pending/, async (msg) => {
   if (String(msg.from.id) !== ADMIN_ID) return;
   try {
     let list = await Withdraw.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(20);
