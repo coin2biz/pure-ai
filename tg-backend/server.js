@@ -31,7 +31,15 @@ bot.onText(/\/export/, async (msg) => {
   users.forEach(u => { csv += `${u.firstName || ""},${u.userId},${u.wallet},${u.balance}\n`; });
   await bot.sendMessage(msg.chat.id, csv);
 });
-
+app.post('/api/save-name', async (req,res)=>{
+  try{
+    let user = await getUser(req.body.userId);
+    if(req.body.firstName) user.firstName = req.body.firstName;
+    await user.save();
+    res.json({ok:true});
+  }catch(e){ res.json({ok:false}); }
+});
+  
 app.get('/api/balance', async (req, res) => {
 try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine, wallet: user.wallet }); } catch(e){ res.json({ balance: 0 }); }
 });
