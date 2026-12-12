@@ -64,7 +64,8 @@ bot.onText(/\/pending/, async (msg) => {
       text += `${i+1}. ID: ${w.userId} | ${w.amount} PURE\nWallet: ${w.wallet}\n\n`;
     });
     bot.sendMessage(msg.chatid, text);
-  } catch(e) { bot.sendMessage(msg.chat.id, 'Withdraw model illa. Withdraw code-a anuppu, naan fix pannuren.'); }
+    } catch(e) { bot.sendMessage(msg.chat.id, 'No Data'); }
+  
 });
 // DAILY STATS
 bot.onText(/\/today/, async (msg) => {
