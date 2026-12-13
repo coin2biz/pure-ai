@@ -380,7 +380,7 @@ if (data.startsWith("approve_") || data.startsWith("reject_")) {
     if(action === "approve"){
       if(w.amount > user.balance){ return bot.sendMessage(msg.chat.id, "Balance low! User balance: " + user.balance); }
       user.balance -= w.amount; w.status = 'PAID';
-      if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount); if(h) h.status = 'PAID'; }
+      if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status == 'PENDING' && x.amount == w.amount); if(h){ h.status = 'PAID'; h.wallet = w.wallet; h.txHash = w.txHash || ''; } }
       await user.save(); await bot.sendMessage(userId, `WITHDRAW APPROVED!\n${w.amount} PURE sent to ${w.wallet}\nNew Balance: ${user.balance}`); await bot.sendMessage(msg.chat.id, `Approved - ${w.amount} PURE to ${userId}\nWallet: ${w.wallet}\nNow send token manually, then send Tx Hash to user.`);
       try {
         const maskedWallet = w.wallet ? w.wallet.slice(0,4) + "..." + w.wallet.slice(-4) : "";
