@@ -186,7 +186,21 @@ let user = await getUser(req.query.userId);
 res.json({ history: user.WithdrawalHistory || [], WithdrawalHistory: user.WithdrawalHistory || [] });
 } catch(e){ res.json({ history: [] }); }
 });
-
+app.get('/api/latest-payouts', async (req, res) => {
+  try{
+    const all = await User.find({}, 'WithdrawalHistory');
+    let list = [];
+    all.forEach(u => {
+      (u.WithdrawalHistory || []).forEach(h => {
+        if(h.status === 'Paid' || h.status === 'PAID' || h.txHash){
+          list.push(h);
+        }
+      });
+    });
+    list.sort((a,b) => new Date(b.date) - new Date(a.date));
+    res.json(list.slice(0,20));
+  }catch(e){ res.json([]); }
+});
 app.post('/api/withdraw', async (req, res) => {
 try {
 let user = await getUser(req.body.userId);
