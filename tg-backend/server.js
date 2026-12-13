@@ -371,4 +371,30 @@ bot.sendMessage(msg.chat.id, txt);
 });
 bot.on('polling_error', (e) => console.log(e));
 app.get('/', (req, res) => res.send('PURE AI Bot Running - Permanent DB!'));
+// --- PURE REMINDER - No install needed ---
+let remindedUsers = new Set();
+
+setInterval(async () => {
+  try {
+    let now = Date.now();
+    let users = await User.find({
+      lastMine: { $gt: 0, $lte: now - 14400000 }
+    }).limit(50);
+
+    for (let u of users) {
+      if (remindedUsers.has(u.userId)) continue;
+
+      try {
+        await bot.sendMessage(u.userId, "🔔 PURE Mining Reminder!\n\nYour mining is complete! Claim your PURE Coins and mine again! ⛏️", {
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: "⛏️ Claim PURE Coins Now", callback_data: "claim_pure" }]
+            ]
+          }
+        });
+        remindedUsers.add(u.userId);
+      } catch(e) {}
+    }
+  } catch(e) {}
+}, 60000);
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
