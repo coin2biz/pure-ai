@@ -334,6 +334,19 @@ bot.sendMessage(msg.chat.id, "Confirm Your Withdrawal\n\nWallet - " + u.wallet +
 })
 bot.on("callback_query", async (query) => {
 let msg = query.message; let data = query.data || "";
+if (data === "claim_pure") {
+  let user = await getUser(query.from.id);
+  let now = Date.now();
+  if (user.lastMine && now - user.lastMine < 14400000) {
+    await bot.sendMessage(query.message.chat.id, "Wait 4 hours to mine again!");
+  } else {
+    user.lastMine = now; user.balance += 50; user.mined += 50;
+    await user.save();
+    await bot.sendMessage(query.message.chat.id, "⛏️ Mined 50 PURE! Balance: " + user.balance);
+  }
+  await bot.answerCallbackQuery(query.id);
+  return;
+}
 if (data.startsWith("approve_") || data.startsWith("reject_")) {
   try {
     let parts = data.split("_"); let action = parts[0]; let withdrawId = parts[1]; let userId = parts[2];
