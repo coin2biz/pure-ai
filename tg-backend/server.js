@@ -212,7 +212,7 @@ let withdrawId = Date.now().toString();
 if (!user.pendingWithdraws) user.pendingWithdraws = [];
 user.pendingWithdraws.push({ id: withdrawId, amount: amt, wallet: user.wallet, status: 'PENDING', date: new Date() });
 if (!user.WithdrawalHistory) user.WithdrawalHistory = [];
-user.WithdrawalHistory.push({ amount: amt, date: new Date(), status: 'PENDING' });
+user.WithdrawalHistory.push({ amount: amt, wallet: user.wallet, date: new Date(), status: 'PENDING', txHash: '' });
 await user.save();
 try {
 await bot.sendMessage(ADMIN_ID, `NEW WITHDRAW - APPROVE?\n\nUser ID: ${req.body.userId}\nAmount: ${amt} PURE\nWallet: ${user.wallet || "Not Set"}\nBalance: ${user.balance}\nID: ${withdrawId}`,
