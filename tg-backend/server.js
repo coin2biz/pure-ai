@@ -75,9 +75,19 @@ bot.onText(/\/today/, async (msg) => {
   let totalBalance = await User.aggregate([{ $group: { _id: null, total: { $sum: '$balance' } } }]);
   let bal = totalBalance.length ? totalBalance[0].total : 0;
 
-  let today = new Date();
-  today.setHours(0,0,0,0);
-  let todayActive = await User.countDocuments({ $or: [ { updatedAt: { $gte: today } }, { lastClaim: { $gte: today } }, { lastMining: { $gte: today } }, { lastActive: { $gte: today } }, { lastMiningTime: { $gte: today } } ]});
+  let now = new Date();
+  let istNow = new Date(now.getTime() + 5.5*60*60*1000);
+  istNow.setUTCHours(0,0,0,0);
+  let today = new Date(istNow.getTime() - 5.5*60*60*1000);
+
+  let todayActive = await User.countDocuments({ $or: [ 
+    { createdAt: { $gte: today } }, 
+    { updatedAt: { $gte: today } }, 
+    { lastClaim: { $gte: today } }, 
+    { lastMining: { $gte: today } }, 
+    { lastActive: { $gte: today } }, 
+    { lastMiningTime: { $gte: today } } 
+  ]});
   
 
   bot.sendMessage(msg.chat.id, `📊 TODAY\n\n👥 Total Users: ${total}\n🟢 Today Active: ${todayActive}\n💳 Wallet Ready: ${walletReady}\n💰 Total PURE in Users: ${Math.floor(bal).toLocaleString()}`);
