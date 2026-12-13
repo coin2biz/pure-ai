@@ -23,7 +23,18 @@ bot.onText(/\/admin/, async (msg) => {
   const walletUsers = await User.countDocuments({ wallet: { $ne: "" } });
   bot.sendMessage(msg.chat.id, `ADMIN PANEL\nTotal Users: ${totalUsers}\nWallet Ready: ${walletUsers}\n\n/export - Get wallets CSV`);
 });
-
+bot.onText(/\/give (.+)/, async (msg, match) => {
+  if (String(msg.from.id) !== String(ADMIN_ID)) return;
+  let parts = match[1].split(" ");
+  let userId = parts[0];
+  let amount = parseInt(parts[1]);
+  if (!userId || !amount) return bot.sendMessage(msg.chat.id, "Use: /give <UserID> <Amount>\nExample: /give 123456789 10000");
+  let user = await getUser(userId);
+  if (!user) return bot.sendMessage(msg.chat.id, "User not found!");
+  user.balance += amount;
+  await user.save();
+  bot.sendMessage(msg.chat.id, `Done! ✅ ${amount} PURE sent to ${user.firstName || userId}\nNew Balance: ${user.balance} PURE`);
+});
 bot.onText(/\/export/, async (msg) => {
   if (String(msg.from.id) !== String(ADMIN_ID)) return;
   const users = await User.find({ wallet: { $ne: "" } }).select('userId firstName wallet balance -_id');
