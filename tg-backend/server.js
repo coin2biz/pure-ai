@@ -39,20 +39,28 @@ app.post('/api/save-name', async (req,res)=>{
     res.json({ok:true});
   }catch(e){ res.json({ok:false}); }
 });
-bot.onText(/\/broadcast (.+)/, async (msg, match) => {
-  if (String(msg.from.id) !== ADMIN_ID) return;
-  let text = match[1];
-  let users = await User.find({});
+bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
+  const chatId = msg.chat.id;
+  if (chatId !== ADMIN_ID) return;
+
+  const message = msg.text.replace('/broadcast', '').trim();
+  if (!message) return bot.sendMessage(chatId, 'Message illa da!');
+
   let sent = 0;
-  for (let u of users) {
+  let failed = 0;
+
+  for (const user of users) {
     try {
-      await bot.sendMessage(u.userId, text);
+      await bot.sendMessage(user.id, message);
       sent++;
-      await new Promise(r => setTimeout(r, 50));
-    } catch(e) {}
+    } catch (e) {
+      failed++;
+    }
+    await new Promise(r => setTimeout(r, 50));
   }
-  bot.sendMessage(msg.chat.id, `Broadcast Done Sent to ${sent} users`);
-}); 
+
+  bot.sendMessage(chatId, `Broadcast Done! ✅\nSent: ${sent}\nFailed: ${failed}`);
+});
 // WITHDRAW LIST
 bot.onText(/\/pending/, async (msg) => {
   if (String(msg.from.id) !== ADMIN_ID) return;
