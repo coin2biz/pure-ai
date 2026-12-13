@@ -79,14 +79,21 @@ bot.onText(/\/today/, async (msg) => {
   let istNow = new Date(now.getTime() + 5.5*60*60*1000);
   istNow.setUTCHours(0,0,0,0);
   let today = new Date(istNow.getTime() - 5.5*60*60*1000);
+  let todayMs = today.getTime();
 
   let todayActive = await User.countDocuments({ $or: [ 
     { createdAt: { $gte: today } }, 
+    { createdAt: { $gte: todayMs } },
     { updatedAt: { $gte: today } }, 
+    { updatedAt: { $gte: todayMs } },
     { lastClaim: { $gte: today } }, 
+    { lastClaim: { $gte: todayMs } },
     { lastMining: { $gte: today } }, 
+    { lastMining: { $gte: todayMs } },
     { lastActive: { $gte: today } }, 
-    { lastMiningTime: { $gte: today } } 
+    { lastActive: { $gte: todayMs } },
+    { lastMiningTime: { $gte: today } }, 
+    { lastMiningTime: { $gte: todayMs } }
   ]});
   
 
