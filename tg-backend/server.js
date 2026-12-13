@@ -1,7 +1,6 @@
 const express = require('express');
 const TelegramBot = require('node-telegram-bot-api');
 const mongoose = require('mongoose');
-const cron = require('node-cron');
 require('dotenv').config();
 const app = express();
 app.use((req, res, next) => {
