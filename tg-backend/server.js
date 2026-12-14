@@ -385,7 +385,7 @@ if (data.startsWith("approve_") || data.startsWith("reject_")) {
       try {
         const maskedWallet = w.wallet ? w.wallet.slice(0,4) + "..." + w.wallet.slice(-4) : "";
         const maskedUser = String(userId).slice(-4);
-        await bot.sendMessage('@pureaiofficialchannel', `Payout Done\nUser: ...${maskedUser}\nAmount: ${w.amount} PURE\nWallet: ${maskedWallet}\nStart Mining: @pureaitoken_bot\n#payout`, {
+        await bot.sendMessage('@pureaiofficialchannel', `Payout Done\nUser: ...${maskedUser}\nAmount: ${w.amount} PURE\nWallet: ${maskedWallet}\nStart Mining: @pureaitoken_bot\n#payout);
 
       } catch(e) { console.log("Channel Post Error", e.message); }
     } else {
