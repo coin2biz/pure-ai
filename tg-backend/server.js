@@ -86,38 +86,6 @@ bot.onText(/\/pending/, async (msg) => {
     } catch(e) { bot.sendMessage(msg.chat.id, 'No Data'); }
   
 });
-// DAILY STATS
-bot.onText(/\/today/, async (msg) => {
-  if (String(msg.from.id) !== ADMIN_ID) return;
-  let total = await User.countDocuments();
-  let walletReady = await User.countDocuments({ wallet: { $exists: true, $ne: '' } });
-  let totalBalance = await User.aggregate([{ $group: { _id: null, total: { $sum: '$balance' } } }]);
-  let bal = totalBalance.length ? totalBalance[0].total : 0;
-
-  let now = new Date();
-  let istNow = new Date(now.getTime() + 5.5*60*60*1000);
-  istNow.setUTCHours(0,0,0,0);
-  let today = new Date(istNow.getTime() - 5.5*60*60*1000);
-  let todayMs = today.getTime();
-
-  let todayActive = await User.countDocuments({ $or: [ 
-    { createdAt: { $gte: today } }, 
-    { createdAt: { $gte: todayMs } },
-    { updatedAt: { $gte: today } }, 
-    { updatedAt: { $gte: todayMs } },
-    { lastClaim: { $gte: today } }, 
-    { lastClaim: { $gte: todayMs } },
-    { lastMining: { $gte: today } }, 
-    { lastMining: { $gte: todayMs } },
-    { lastActive: { $gte: today } }, 
-    { lastActive: { $gte: todayMs } },
-    { lastMiningTime: { $gte: today } }, 
-    { lastMiningTime: { $gte: todayMs } }
-  ]});
-  
-
-  bot.sendMessage(msg.chat.id, `📊 TODAY\n\n👥 Total Users: ${total}\n🟢 Today Active: ${todayActive}\n💳 Wallet Ready: ${walletReady}\n💰 Total PURE in Users: ${Math.floor(bal).toLocaleString()}`);
-});
 
 app.get('/api/balance', async (req, res) => {
 try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine, wallet: user.wallet }); } catch(e){ res.json({ balance: 0 }); }
