@@ -72,20 +72,6 @@ bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
 
   bot.sendMessage(chatId, `Broadcast Done! ✅\nSent: ${sent}\nFailed: ${failed}`);
 });
-// WITHDRAW LIST
-bot.onText(/\/pending/, async (msg) => {
-  if (String(msg.from.id) !== ADMIN_ID) return;
-  try {
-    let list = await Withdraw.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(20);
-    if (!list.length) return bot.sendMessage(msg.chat.id, 'No Pending Withdraws ✅');
-    let text = '⏳ PENDING WITHDRAWS:\n\n';
-    list.forEach((w, i) => {
-      text += `${i+1}. ID: ${w.userId} | ${w.amount} PURE\nWallet: ${w.wallet}\n\n`;
-    });
-    bot.sendMessage(msg.chatid, text);
-    } catch(e) { bot.sendMessage(msg.chat.id, 'No Data'); }
-  
-});
 
 app.get('/api/balance', async (req, res) => {
 try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine, wallet: user.wallet }); } catch(e){ res.json({ balance: 0 }); }
