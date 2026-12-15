@@ -53,7 +53,7 @@ app.post('/api/save-name', async (req,res)=>{
 
 bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
   const chatId = msg.chat.id;
-  if (chatId !== ADMIN_ID) return;
+  if (String(chatId) !== String(ADMIN_ID)) return;
 
   const message = msg.text.replace('/broadcast', '').trim();
   if (!message) return bot.sendMessage(chatId, 'Message illa da!');
@@ -93,7 +93,6 @@ bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
     chat_id: chatId,
     message_id: progressMsg.message_id
   });
-});
 
 
 
