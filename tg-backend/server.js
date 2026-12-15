@@ -56,6 +56,8 @@ bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
 
   const message = msg.text.replace('/broadcast', '').trim();
   if (!message) return bot.sendMessage(chatId, 'Message illa da!');
+  let total = users.length;
+let progressMsg = await bot.sendMessage(chatId, `Broadcast: 0% [░░░░░░░░░░] 0/${total}`);
 
   let sent = 0;
   let failed = 0;
