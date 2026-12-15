@@ -81,7 +81,7 @@ bot.onText(/\/clicks/, async (msg) => {
   const totalPure = data[0]?.totalPure || 0;
   const totalClicks = totalPure / 10;
 
-  bot.sendMessage(msg.chat.id, `🖱️ Total Clicks: ${totalClicks}\n💰 Total PURE from Ads: ${totalPure}`);
+  bot.sendMessage(msg.chat.id, "Total Clicks: " + totalClicks + " | Total PURE: " + totalPure);
 });
 app.get('/api/balance', async (req, res) => {
 try { let user = await getUser(req.query.userId); res.json({ balance: user.balance, mined: user.mined, referrals: user.referrals, lastMine: user.lastMine, wallet: user.wallet }); } catch(e){ res.json({ balance: 0 }); }
