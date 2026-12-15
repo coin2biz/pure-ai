@@ -74,13 +74,11 @@ bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
 });
 bot.onText(/\/clicks/, async (msg) => {
   if (String(msg.from.id) !== String(ADMIN_ID)) return;
-
   const data = await User.aggregate([
     { $group: { _id: null, totalPure: { $sum: "$adsPure" } } }
   ]);
   const totalPure = data[0]?.totalPure || 0;
   const totalClicks = totalPure / 10;
-
   bot.sendMessage(msg.chat.id, "Total Clicks: " + totalClicks + " | Total PURE: " + totalPure);
 });
 app.get('/api/balance', async (req, res) => {
