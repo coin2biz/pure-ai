@@ -52,7 +52,7 @@ app.post('/api/save-name', async (req,res)=>{
 });
 
 bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
-  const chatId = msg.chat.id;
+  const chatId = msg.from.id;
   if (String(chatId) !== String(ADMIN_ID)) return;
 
   const message = msg.text.replace('/broadcast', '').trim();
