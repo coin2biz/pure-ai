@@ -73,7 +73,7 @@ bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
   bot.sendMessage(chatId, `Broadcast Done! ✅\nSent: ${sent}\nFailed: ${failed}`);
 });
 bot.onText(/\/clicks/, async (msg) => {
-  if (msg.from.id.toString() !== ADMIN_ID) return;
+  if (String(msg.from.id) !== String(ADMIN_ID)) return;
 
   const data = await User.aggregate([
     { $group: { _id: null, totalPure: { $sum: "$adsPure" } } }
