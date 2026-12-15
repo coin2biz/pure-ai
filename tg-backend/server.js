@@ -64,7 +64,7 @@ bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
 
   for (const user of users) {
     try {
-      await bot.sendMessage(user._id, message);
+      await bot.sendMessage(user.user_id, message);
       sent++;
     } catch (e) {
       failed++;
