@@ -58,13 +58,13 @@ bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
   const message = msg.text.replace('/broadcast', '').trim();
   if (!message) return bot.sendMessage(chatId, 'Message illa da!');
 
-  const users = await User.find({}, "_id");
+  const users = await User.find({}, "userId");
   let sent = 0;
   let failed = 0;
 
   for (const user of users) {
     try {
-      await bot.sendMessage(user.user_id, message);
+      await bot.sendMessage(user.userId, message);
       sent++;
     } catch (e) {
       failed++;
