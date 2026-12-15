@@ -59,11 +59,8 @@ bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
   if (!message) return bot.sendMessage(chatId, 'Message illa da!');
 
   const users = await User.find({}, "_id");
-  let total = users.length;
   let sent = 0;
   let failed = 0;
-
-  let progressMsg = await bot.sendMessage(chatId, `Broadcast: 0% [░░░░░░░░░░] 0/${total}`);
 
   for (const user of users) {
     try {
@@ -72,29 +69,11 @@ bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
     } catch (e) {
       failed++;
     }
-
-    let done = sent + failed;
-    let percent = Math.floor(done * 100 / total);
-    let filled = Math.floor(percent / 10);
-    let bar = "█".repeat(filled) + "░".repeat(10 - filled);
-
-    if (done % 50 === 0 || done === total) {
-      try {
-        await bot.editMessageText(`Broadcast: ${percent}% [${bar}] ${done}/${total}`, {
-          chat_id: chatId,
-          message_id: progressMsg.message_id
-        });
-      } catch(e) {}
-    }
     await new Promise(r => setTimeout(r, 50));
   }
 
-  await bot.editMessageText(`Broadcast Done! ✅ 100% [██████████] ${total}/${total}\nSent: ${sent}\nFailed: ${failed}`, {
-    chat_id: chatId,
-    message_id: progressMsg.message_id
-  });
-
-
+  bot.sendMessage(chatId, `Broadcast Done! ✅\nSent: ${sent}\nFailed: ${failed}`);
+});
 
 app.get('/api/total-miners', async (req, res) => {
   try {
