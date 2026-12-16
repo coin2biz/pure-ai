@@ -113,6 +113,15 @@ user.lastMine = now; user.balance += 50; user.mined += 50; await user.save();
 res.json({ ok: true, balance: user.balance });
 } catch(e){ res.json({ ok: false }); }
 });
+app.get('/api/watchad', async (req, res) => {
+  try {
+    let user = await getUser(req.query.userId);
+    user.balance += 10;
+    user.mined += 10;
+    await user.save();
+    res.json({ ok: true, balance: user.balance });
+  } catch(e){ res.json({ ok: false }); }
+});
 app.get('/api/balance', async (req,res)=>{
   let user = await getUser(req.query.userId);
   res.json({ ok:true, balance: user.balance });
