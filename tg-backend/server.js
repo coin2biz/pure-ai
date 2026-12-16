@@ -250,6 +250,19 @@ if (user.lastMine && now - user.lastMine < 14400000) { return bot.sendMessage(ms
 user.lastMine = now; user.balance += 50; user.mined += 50; await user.save();
 bot.sendMessage(msg.chat.id, "Mined 50 PURE! Balance: " + user.balance);
 });
+bot.onText(/\/watchad/, async (msg) => {
+try {
+let user = await getUser(msg.from.id);
+let today = new Date().toDateString();
+if(user.lastWatchDate !== today){ user.watchToday = 0; user.lastWatchDate = today; }
+if(user.watchToday >= 100){ return bot.sendMessage(msg.chat.id, "Today 100/100 done! Come back tomorrow!"); }
+user.watchToday = (user.watchToday || 0) + 1;
+user.balance += 10;
+user.mined += 10;
+await user.save();
+bot.sendMessage(msg.chat.id, "Watch Ad Done! +10 PURE\n\nToday: " + user.watchToday + "/100\nBalance: " + user.balance + " PURE");
+} catch(e){ console.log(e); }
+});
 bot.onText(/\/balance/, async (msg) => { let u = await getUser(msg.from.id); bot.sendMessage(msg.chat.id, "Balance: " + u.balance + " PURE\nMined: " + u.mined + "\nReferrals: " + u.referrals); });
 bot.onText(/\/referral/, async (msg) => { let userId = msg.from.id; await getUser(userId); let link = "https://t.me/pureaitoken_bot?start=" + userId; bot.sendMessage(msg.chat.id, "Your link:\n" + link + "\n\nEarn 50 PURE per referral!"); });
 bot.onText(/\/top/, async (msg) => { let top = await User.find().sort({balance:-1}).limit(10); let t = "TOP 10 PURE HOLDERS\n\n"; for(let i=0;i<top.length;i++){ t += (i+1) + ". User " + String(top[i].userId).slice(-4) + " - " + top[i].balance + " PURE\n"; } bot.sendMessage(msg.chat.id, t); });
