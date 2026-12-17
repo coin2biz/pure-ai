@@ -422,7 +422,7 @@ if (data.startsWith("approve_") || data.startsWith("reject_")) {
         await bot.sendMessage('@pureaiofficialchannel', 'Payout Done - User: ' + maskedUser + ' - Amount: ' + w.amount + ' PURE - Wallet: ' + maskedWallet + ' - Start Mining: @pureaitoken_bot #payout');
 
       } catch(e) { console.log("Channel Post Error", e.message); }
-    }} else {
+    } } else {
       w.status = 'REJECTED';
       if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount); if(h) h.status = 'REJECTED'; }
       await user.save(); await bot.sendMessage(userId, `Withdraw Rejected - ${w.amount} PURE. Balance not cut, same balance remains.`); await bot.sendMessage(msg.chat.id, `Rejected - ${w.amount} PURE to ${userId}`);
