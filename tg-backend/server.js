@@ -240,6 +240,19 @@ try { bot.sendMessage(referredBy, "New referral! +50 PURE"); } catch(e) {}
 }
 bot.sendMessage(chatId, "Welcome to PURE AI Token!\n\nMine, Refer, Earn. Web3 Revolution!\n\n/mine - Mine 50 PURE\n/stats - Total Miners Live Stats\n/balance - Check balance\n/referral - Get your link\n/wallet - Set TON wallet\n/history - withdrawal history\n/withdraw - withdraw PURE\n/top - Top holders\n/daily - Daily Bonus\n/card - View Your Virtual PURE Card\n/stake - Stake PURE & Earn 20% Extra PURE (Min 5000)\n/staking - View your active stakes\n/unstake - Claim your staking rewards\nContract: EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf\nOfficial: https://t.me/pureaiofficialchannel\nBot: https://t.me/pureaitoken_bot\nX: https://x.com/pureaitoken");
 });
+bot.onText(/\/buy/, async (msg) => {
+  const chatId = msg.chat.id;
+  await bot.sendMessage(chatId,
+    "🔥 Buy $PURE on DeDust\n\nHold 25,000 $PURE = Get 25,000 $PURE FREE\n\n👇 Click Below to Buy",
+    {
+      reply_markup: {
+        inline_keyboard: [[
+          { text: "🛒 Buy Now on DeDust", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }
+        ]]
+      }
+    }
+  );
+});
 const Jimp = require('jimp');
 const axios = require('axios');
 bot.onText(/\/card/, async (msg) => {
