@@ -245,14 +245,14 @@ bot.onText(/\/buy/, async (msg) => {
   await bot.sendMessage(chatId,
     "🔥 Buy $PURE on DeDust\n\nHold 25,000 $PURE = Get 25,000 $PURE FREE\n\n👇 Click Below to Buy",
     {
-            reply_markup: {
+      reply_markup: {
         inline_keyboard: [
           [{ text: "🛒 Buy Now on DeDust", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }],
           [{ text: "📈 Live Price / Chart", url: "https://dedust.io/pools/EQAY5MVyfPxfXJqfgy2X-HPJsT7VtCCfj-8AAaB3d4m_9PKk" }]
         ]
       }
-    );
-  });
+    }
+  );
 });
 const Jimp = require('jimp');
 const axios = require('axios');
