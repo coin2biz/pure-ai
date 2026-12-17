@@ -246,48 +246,6 @@ bot.sendMessage(chatId, "🚀 Welcome to PURE AI Token!\n\n👇 Choose an option
     ]
   }
 });
-
-  }
-  if (data === "menu_wallet") {
-    await bot.sendMessage(chatId, "👛 WALLET MENU", {
-      reply_markup: { inline_keyboard: [
-        [{ text: "Set Wallet", callback_data: "btn_setwallet" }, { text: "Withdrawal", callback_data: "btn_withdraw" }],
-        [{ text: "Buy", callback_data: "btn_buy" }, { text: "Chat", callback_data: "btn_chat" }],
-        [{ text: "⬅️ Back", callback_data: "back_main" }]
-      ]}
-    });
-  }
-  if (data === "menu_card") {
-    await bot.sendMessage(chatId, "💳 CARD MENU", {
-      reply_markup: { inline_keyboard: [
-        [{ text: "Stake", callback_data: "btn_stake" }, { text: "Staking", callback_data: "btn_staking" }],
-        [{ text: "Unstake", callback_data: "btn_unstake" }, { text: "⬅️ Back", callback_data: "back_main" }]
-      ]}
-    });
-  }
-  if (data === "back_main") {
-    await bot.sendMessage(chatId, "👇 Choose an option:", {
-      reply_markup: { inline_keyboard: [
-        [{ text: "⛏️ START", callback_data: "menu_start" }, { text: "👛 WALLET", callback_data: "menu_wallet" }],
-        [{ text: "💳 CARD", callback_data: "menu_card" }, { text: "🛒 BUY", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }]
-      ]}
-    });
-  }
-  await bot.answerCallbackQuery(query.id);
-});
-bot.onText(/\/buy/, async (msg) => {
-  const chatId = msg.chat.id;
-  await bot.sendMessage(chatId,
-    "🔥 Buy $PURE on DeDust\n\nHold 25,000 $PURE = Get 25,000 $PURE FREE\n\n👇 Click Below to Buy",
-    {
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: "🛒 Buy Now on DeDust", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }],
-          [{ text: "📈 Live Price / Chart", url: "https://dedust.io/pools/EQAY5MVyfPxfXJqfgy2X-HPJsT7VtCCfj-8AAaB3d4m_9PKk" }]
-        ]
-      }
-    }
-  );
 });
 const Jimp = require('jimp');
 const axios = require('axios');
