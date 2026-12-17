@@ -238,7 +238,53 @@ user.referred = true; await user.save();
 let refUser = await getUser(referredBy); refUser.referrals += 1; refUser.balance += 50; await refUser.save();
 try { bot.sendMessage(referredBy, "New referral! +50 PURE"); } catch(e) {}
 }
-bot.sendMessage(chatId, "Welcome to PURE AI Token!\n\nMine, Refer, Earn. Web3 Revolution!\n\n/mine - Mine 50 PURE\n/stats - Total Miners Live Stats\n/balance - Check balance\n/referral - Get your link\n/wallet - Set TON wallet\n/history - withdrawal history\n/withdraw - withdraw PURE\n/top - Top holders\n/daily - Daily Bonus\n/card - View Your Virtual PURE Card\n/stake - Stake PURE & Earn 20% Extra PURE (Min 5000)\n/staking - View your active stakes\n/unstake - Claim your staking rewards\nContract: EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf\nOfficial: https://t.me/pureaiofficialchannel\nBot: https://t.me/pureaitoken_bot\nX: https://x.com/pureaitoken");
+bot.sendMessage(chatId, "🚀 Welcome to PURE AI Token!\n\n👇 Choose an option:", {
+  reply_markup: {
+    inline_keyboard: [
+      [{ text: "⛏️ START", callback_data: "menu_start" }, { text: "👛 WALLET", callback_data: "menu_wallet" }],
+      [{ text: "💳 CARD", callback_data: "menu_card" }, { text: "🛒 BUY", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }]
+    ]
+  }
+});
+});
+bot.on('callback_query', async (query) => {
+  const chatId = query.message.chat.id;
+  const data = query.data;
+  if (data === "menu_start") {
+    await bot.sendMessage(chatId, "⛏️ START MENU", {
+      reply_markup: { inline_keyboard: [
+        [{ text: "Mining", callback_data: "btn_mine" }, { text: "Daily Bonus", callback_data: "btn_daily" }],
+        [{ text: "Referral", callback_data: "btn_referral" }, { text: "Balance", callback_data: "btn_balance" }],
+        [{ text: "⬅️ Back", callback_data: "back_main" }]
+      ]}
+    });
+  }
+  if (data === "menu_wallet") {
+    await bot.sendMessage(chatId, "👛 WALLET MENU", {
+      reply_markup: { inline_keyboard: [
+        [{ text: "Set Wallet", callback_data: "btn_setwallet" }, { text: "Withdrawal", callback_data: "btn_withdraw" }],
+        [{ text: "Buy", callback_data: "btn_buy" }, { text: "Chat", callback_data: "btn_chat" }],
+        [{ text: "⬅️ Back", callback_data: "back_main" }]
+      ]}
+    });
+  }
+  if (data === "menu_card") {
+    await bot.sendMessage(chatId, "💳 CARD MENU", {
+      reply_markup: { inline_keyboard: [
+        [{ text: "Stake", callback_data: "btn_stake" }, { text: "Staking", callback_data: "btn_staking" }],
+        [{ text: "Unstake", callback_data: "btn_unstake" }, { text: "⬅️ Back", callback_data: "back_main" }]
+      ]}
+    });
+  }
+  if (data === "back_main") {
+    await bot.sendMessage(chatId, "👇 Choose an option:", {
+      reply_markup: { inline_keyboard: [
+        [{ text: "⛏️ START", callback_data: "menu_start" }, { text: "👛 WALLET", callback_data: "menu_wallet" }],
+        [{ text: "💳 CARD", callback_data: "menu_card" }, { text: "🛒 BUY", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }]
+      ]}
+    });
+  }
+  await bot.answerCallbackQuery(query.id);
 });
 bot.onText(/\/buy/, async (msg) => {
   const chatId = msg.chat.id;
