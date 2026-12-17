@@ -428,7 +428,7 @@ if (data.startsWith("approve_") || data.startsWith("reject_")) {
       await user.save(); await bot.sendMessage(userId, `Withdraw Rejected - ${w.amount} PURE. Balance not cut, same balance remains.`); await bot.sendMessage(msg.chat.id, `Rejected - ${w.amount} PURE to ${userId}`);
     }
     bot.answerCallbackQuery(query.id, { text: "Done!" });
-  } catch(e){ console.log("Approve Error", e.message); } return;
+} } catch(e){ console.log("Approve Error", e.message); } return;
 }
 if (data === "change_wallet") { bot.sendMessage(msg.chat.id, "Send your new wallet address") }
 if (data === "confirm_withdraw") { let u = await getUser(query.from.id); bot.sendMessage(msg.chat.id, "Pay 0.1 TON fee. Then send screenshot. Your PURE will be sent to " + u.wallet) }
