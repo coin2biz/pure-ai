@@ -334,6 +334,11 @@ bot.sendMessage(chatId, `STAKED!\nAmount: ${amount}\nLock: ${days}D\nReward: ${r
 }
 bot.on("message", async (msg) => {
 if(!msg.text || msg.text.startsWith("/")) return;
+if (uptimerWaiting[msg.chat.id]) {
+  const url = msg.text;
+  delete uptimerWaiting[msg.chat.id];
+  return bot.sendMessage(msg.chat.id, "✅ Monitoring started for: " + url);
+}
 let user = await getUser(msg.from.id); if(!user.stakingState) return;
 if(user.stakingState=="awaiting_amount"){
 let amt = parseInt(msg.text); if(isNaN(amt)||amt<5000) return bot.sendMessage(msg.chat.id, "Min 5000! Send valid amount");
