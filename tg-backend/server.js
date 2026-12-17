@@ -238,14 +238,20 @@ user.referred = true; await user.save();
 let refUser = await getUser(referredBy); refUser.referrals += 1; refUser.balance += 50; await refUser.save();
 try { bot.sendMessage(referredBy, "New referral! +50 PURE"); } catch(e) {}
 }
-bot.sendMessage(chatId, "🚀 Welcome to PURE AI Token!\n\n👇 Choose an option:", {
-  reply_markup: {
-    inline_keyboard: [
-      [{ text: "⛏️ START", callback_data: "menu_start" }, { text: "👛 WALLET", callback_data: "menu_wallet" }],
-      [{ text: "💳 CARD", callback_data: "menu_card" }, { text: "🛒 BUY", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }]
-    ]
-  }
+bot.sendMessage(chatId, "Welcome to PURE AI Token!\n\nMine, Refer, Earn. Web3 Revolution!\n\n/mine - Mine 50 PURE\n/stats - Total Miners Live Stats\n/balance - Check balance\n/referral - Get your link\n/wallet - Set TON wallet\n/history - withdrawal history\n/withdraw - withdraw PURE\n/top - Top holders\n/daily - Daily Bonus\n/card - View Your Virtual PURE Card\n/stake - Stake PURE & Earn 20% Extra PURE (Min 5000)\n/staking - View your active stakes\n/unstake - Claim your staking rewards\nContract: EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf\nOfficial: https://t.me/pureaiofficialchannel\nBot: https://t.me/pureaitoken_bot\nX: https://x.com/pureaitoken");
 });
+bot.onText(/\/buy/, async (msg) => {
+  const chatId = msg.chat.id;
+  await bot.sendMessage(chatId,
+    "🔥 Buy $PURE on DeDust\n\nHold 25,000 $PURE = Get 25,000 $PURE FREE\n\n👇 Click Below to Buy",
+    {
+      reply_markup: {
+        inline_keyboard: [[
+          { text: "🛒 Buy Now on DeDust", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }
+        ],
+      [{ text: "📈 Live Price / Chart", url: "https://dedust.io/pools/EQAY5MVyfPxfXJqfgy2X-HPJsT7VtCCfj-8AAaB3d4m_9PKk" }]
+     ]
+  );
 });
 const Jimp = require('jimp');
 const axios = require('axios');
@@ -344,55 +350,6 @@ bot.sendMessage(msg.chat.id, "Confirm Your Withdrawal\n\nWallet - " + u.wallet +
 })
 bot.on("callback_query", async (query) => {
 let msg = query.message; let data = query.data || "";
-if (data === "menu_start") {
-  await bot.sendMessage(query.message.chat.id, "⛏️ START MENU", {
-    reply_markup: { inline_keyboard: [
-      [{ text: "Mining", callback_data: "btn_mine" }, { text: "Daily Bonus", callback_data: "btn_daily" }],
-      [{ text: "Referral", callback_data: "btn_referral" }, { text: "Balance", callback_data: "btn_balance" }],
-      [{ text: "⬅️ Back", callback_data: "back_main" }]
-    ]}
-  });
-  return;
-}
-if (data === "menu_wallet") {
-  await bot.sendMessage(query.message.chat.id, "👛 WALLET MENU", {
-    reply_markup: { inline_keyboard: [
-      [{ text: "Set Wallet", callback_data: "btn_setwallet" }, { text: "Withdrawal", callback_data: "btn_withdraw" }],
-      [{ text: "Buy", callback_data: "btn_buy" }, { text: "Chat", callback_data: "btn_chat" }],
-      [{ text: "⬅️ Back", callback_data: "back_main" }]
-    ]}
-  });
-  return;
-  if (data === "menu_card") {
-  await bot.sendMessage(query.message.chat.id, "💳 CARD MENU", {
-    reply_markup: { inline_keyboard: [
-      [{ text: "Stake", callback_data: "btn_stake" }, { text: "Staking", callback_data: "btn_staking" }],
-      [{ text: "Unstake", callback_data: "btn_unstake" }, { text: "⬅️ Back", callback_data: "back_main" }]
-    ]}
-  });
-  return;
-}
-if (data === "back_main") {
-  await bot.sendMessage(query.message.chat.id, "👇 Choose an option:", {
-    reply_markup: { inline_keyboard: [
-      [{ text: "⛏️ START", callback_data: "menu_start" }, { text: "👛 WALLET", callback_data: "menu_wallet" }],
-      [{ text: "💳 CARD", callback_data: "menu_card" }, { text: "🛒 BUY", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }]
-    ]}
-  });
-  return;
-}
- if (data === "btn_mine") { await bot.sendMessage(query.message.chat.id, "⛏️ Mining started! Type /mine"); return; }
-if (data === "btn_daily") { await bot.sendMessage(query.message.chat.id, "🎁 Daily Bonus! Type /daily"); return; }
-if (data === "btn_referral") { await bot.sendMessage(query.message.chat.id, "👥 Referral! Type /referral"); return; }
-if (data === "btn_balance") { await bot.sendMessage(query.message.chat.id, "💰 Balance! Type /balance"); return; }
-if (data === "btn_setwallet") { await bot.sendMessage(query.message.chat.id, "👛 Set Wallet! Type /setwallet"); return; }
-if (data === "btn_withdraw") { await bot.sendMessage(query.message.chat.id, "💸 Withdrawal! Type /withdraw"); return; }
-if (data === "btn_buy") { await bot.sendMessage(query.message.chat.id, "🛒 Buy! Type /buy"); return; }
-if (data === "btn_chat") { await bot.sendMessage(query.message.chat.id, "💬 Chat! Type /chat"); return; }
-if (data === "btn_stake") { await bot.sendMessage(query.message.chat.id, "📈 Stake! Type /stake"); return; }
-if (data === "btn_staking") { await bot.sendMessage(query.message.chat.id, "📈 Staking! Type /staking"); return; }
-if (data === "btn_unstake") { await bot.sendMessage(query.message.chat.id, "📉 Unstake! Type /unstake"); return; }
-
 if (data === "claim_pure") {
   let user = await getUser(query.from.id);
   let now = Date.now();
@@ -408,32 +365,31 @@ if (data === "claim_pure") {
 }
 if (data.startsWith("approve_") || data.startsWith("reject_")) {
   try {
-    const [action, userId, amountStr] = data.split("_");
-    const amount = parseFloat(amountStr);
-    const w = await Withdrawal.findOne({ userId, amount, status: "pending" }).sort({ createdAt: -1 });
-    if (!w) { await bot.answerCallbackQuery(query.id, { text: "Withdrawal not found", show_alert: true }); return; }
-    if (action === "approve") {
-      if (w.amount > 300) { await bot.answerCallbackQuery(query.id, { text: "Withdrawal amount too high", show_alert: true }); return; }
-      await Withdrawal.findByIdAndUpdate(w._id, { status: "approved" });
-      if (user.WithdrawalHistory) {
-        let h = user.WithdrawalHistory.find(x => x.amount === w.amount && x.status === "pending");
-        if (h) h.status = "approved";
-        try { await user.save(); } catch(e){ console.log("Channel Post Error", e.message); }
-      }
+    let parts = data.split("_"); let action = parts[0]; let withdrawId = parts[1]; let userId = parts[2];
+    let user = await getUser(userId); let w = (user.pendingWithdraws || []).find(x => x.id == withdrawId);
+    if(!w || w.status !== 'PENDING'){ return bot.answerCallbackQuery(query.id, { text: "Already done!" }); }
+    if(action === "approve"){
+      if(w.amount > user.balance){ return bot.sendMessage(msg.chat.id, "Balance low! User balance: " + user.balance); }
+      user.balance -= w.amount; w.status = 'PAID';
+      if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status == 'PENDING' && x.amount == w.amount); if(h){ h.status = 'PAID'; h.wallet = w.wallet; h.txHash = w.txHash || ''; } }
+      await user.save(); await bot.sendMessage(userId, `WITHDRAW APPROVED!\n${w.amount} PURE sent to ${w.wallet}\nNew Balance: ${user.balance}`); await bot.sendMessage(msg.chat.id, `Approved - ${w.amount} PURE to ${userId}\nWallet: ${w.wallet}\nNow send token manually, then send Tx Hash to user.`);
+      try {
+        const maskedWallet = w.wallet ? w.wallet.slice(0,4) + "..." + w.wallet.slice(-4) : "";
+        const maskedUser = String(userId).slice(-4);
+        await bot.sendMessage('@pureaiofficialchannel', 'Payout Done - User: ' + maskedUser + ' - Amount: ' + w.amount + ' PURE - Wallet: ' + maskedWallet + ' - Start Mining: @pureaitoken_bot #payout');
+
+      } catch(e) { console.log("Channel Post Error", e.message); }
     } else {
-      await Withdrawal.findByIdAndUpdate(w._id, { status: "rejected" });
-      if (user.WithdrawalHistory) {
-        let h = user.WithdrawalHistory.find(x => x.amount === w.amount && x.status === "pending");
-        if (h) h.status = "rejected";
-      }
-      bot.answerCallbackQuery(query.id, { text: "Withdrawal rejected", show_alert: true });
+      w.status = 'REJECTED';
+      if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount); if(h) h.status = 'REJECTED'; }
+      await user.save(); await bot.sendMessage(userId, `Withdraw Rejected - ${w.amount} PURE. Balance not cut, same balance remains.`); await bot.sendMessage(msg.chat.id, `Rejected - ${w.amount} PURE to ${userId}`);
     }
-  } catch(e){ console.log("Approve Error", e.message); }
-  return;
+    bot.answerCallbackQuery(query.id, { text: "Done!" });
+  } catch(e){ console.log("Approve Error", e.message); } return;
 }
-  if (data === "change_wallet") { bot.sendMessage(query.message.chat.id, "Send your new wallet address"); }
-  if (data === "confirm_withdraw") { let u = await getUser(query.from.id); bot.sendMessage(query.message.chat.id, "Pay 0.1 TON fee. Then send screenshot. Your PURE will be sent to " + u.wallet); }
-}});
+if (data === "change_wallet") { bot.sendMessage(msg.chat.id, "Send your new wallet address") }
+if (data === "confirm_withdraw") { let u = await getUser(query.from.id); bot.sendMessage(msg.chat.id, "Pay 0.1 TON fee. Then send screenshot. Your PURE will be sent to " + u.wallet) }
+})
 bot.onText(/\/wallet/, (msg) => { bot.sendMessage(msg.chat.id, "Send your TON wallet address"); });
 bot.onText(/^(UQ|EQ)[A-Za-z0-9-_]+$/, async (msg) => { let u = await getUser(msg.from.id); u.wallet = msg.text; u.stakingState = "none"; u.withdrawState = "none"; u.tempStakeAmount = 0; await u.save(); bot.sendMessage(msg.chat.id, "Wallet Saved Successfully"); });
 bot.onText(/\/history/, async (msg) => {
