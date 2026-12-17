@@ -264,6 +264,8 @@ bot.onText(/\/uptimer/, (msg) => {
     }
   });
 });
+[{ text: "🌐 Website Monitoring Now", callback_data: "type_website" }],
+[{ text: "🤖 Bot Monitoring Now", callback_data: "type_bot" }]
 const Jimp = require('jimp');
 const axios = require('axios');
 bot.onText(/\/card/, async (msg) => {
