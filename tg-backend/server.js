@@ -248,9 +248,9 @@ bot.onText(/\/buy/, async (msg) => {
       reply_markup: {
         inline_keyboard: [[
           { text: "🛒 Buy Now on DeDust", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }
-        ],
-      [{ text: "📈 Live Price / Chart", url: "https://dedust.io/pools/EQAY5MVyfPxfXJqfgy2X-HPJsT7VtCCfj-8AAaB3d4m_9PKk" }]
-     ]
+        ]]
+      }
+    }
   );
 });
 const Jimp = require('jimp');
@@ -428,3 +428,5 @@ setInterval(async () => {
   } catch(e) {}
 }, 60000);
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
+
+
