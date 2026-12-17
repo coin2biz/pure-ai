@@ -253,6 +253,17 @@ bot.onText(/\/buy/, async (msg) => {
     }
   );
 });
+bot.onText(/\/uptimer/, (msg) => {
+  const chatId = msg.chat.id;
+  bot.sendMessage(chatId, 'Choose Type:', {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "Website", callback_data: "type_website" }],
+        [{ text: "Bot", callback_data: "type_bot" }]
+      ]
+    }
+  });
+});
 const Jimp = require('jimp');
 const axios = require('axios');
 bot.onText(/\/card/, async (msg) => {
