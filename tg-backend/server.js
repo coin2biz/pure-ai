@@ -377,6 +377,7 @@ if (data === "claim_pure") {
   return;
 }
   if (data === "type_website" || data === "type_bot") {
+  uptimerWaiting[query.message.chat.id] = data;
   await bot.sendMessage(query.message.chat.id, "Please send your URL");
   await bot.answerCallbackQuery(query.id);
   return;
