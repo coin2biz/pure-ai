@@ -246,18 +246,7 @@ bot.sendMessage(chatId, "🚀 Welcome to PURE AI Token!\n\n👇 Choose an option
     ]
   }
 });
-});
-bot.on('callback_query', async (query) => {
-  const chatId = query.message.chat.id;
-  const data = query.data;
-  if (data === "menu_start") {
-    await bot.sendMessage(chatId, "⛏️ START MENU", {
-      reply_markup: { inline_keyboard: [
-        [{ text: "Mining", callback_data: "btn_mine" }, { text: "Daily Bonus", callback_data: "btn_daily" }],
-        [{ text: "Referral", callback_data: "btn_referral" }, { text: "Balance", callback_data: "btn_balance" }],
-        [{ text: "⬅️ Back", callback_data: "back_main" }]
-      ]}
-    });
+
   }
   if (data === "menu_wallet") {
     await bot.sendMessage(chatId, "👛 WALLET MENU", {
@@ -397,6 +386,62 @@ bot.sendMessage(msg.chat.id, "Confirm Your Withdrawal\n\nWallet - " + u.wallet +
 })
 bot.on("callback_query", async (query) => {
 let msg = query.message; let data = query.data || "";
+if (data === "menu_start") {
+  await bot.sendMessage(query.message.chat.id, "⛏️ START MENU", {
+    reply_markup: { inline_keyboard: [
+      [{ text: "Mining", callback_data: "btn_mine" }, { text: "Daily Bonus", callback_data: "btn_daily" }],
+      [{ text: "Referral", callback_data: "btn_referral" }, { text: "Balance", callback_data: "btn_balance" }],
+      [{ text: "⬅️ Back", callback_data: "back_main" }]
+    ]}
+  });
+  return;
+}
+if (data === "menu_wallet") {
+  await bot.sendMessage(query.message.chat.id, "👛 WALLET MENU", {
+    reply_markup: { inline_keyboard: [
+      [{ text: "Set Wallet", callback_data: "btn_setwallet" }, { text: "Withdrawal", callback_data: "btn_withdraw" }],
+      [{ text: "Buy", callback_data: "btn_buy" }, { text: "Chat", callback_data: "btn_chat" }],
+      [{ text: "⬅️ Back", callback_data: "back_main" }]
+    ]}
+  });
+  return;
+  if (data === "menu_card") {
+  await bot.sendMessage(query.message.chat.id, "💳 CARD MENU", {
+    reply_markup: { inline_keyboard: [
+      [{ text: "Stake", callback_data: "btn_stake" }, { text: "Staking", callback_data: "btn_staking" }],
+      [{ text: "Unstake", callback_data: "btn_unstake" }, { text: "⬅️ Back", callback_data: "back_main" }]
+    ]}
+  });
+  return;
+}
+if (data === "back_main") {
+  await bot.sendMessage(query.message.chat.id, "👇 Choose an option:", {
+    reply_markup: { inline_keyboard: [
+      [{ text: "⛏️ START", callback_data: "menu_start" }, { text: "👛 WALLET", callback_data: "menu_wallet" }],
+      [{ text: "💳 CARD", callback_data: "menu_card" }, { text: "🛒 BUY", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }]
+    ]}
+  });
+  return;
+}
+}
+if (data === "menu_card") {
+  await bot.sendMessage(query.message.chat.id, "💳 CARD MENU", {
+    reply_markup: { inline_keyboard: [
+      [{ text: "Stake", callback_data: "btn_stake" }, { text: "Staking", callback_data: "btn_staking" }],
+      [{ text: "Unstake", callback_data: "btn_unstake" }, { text: "⬅️ Back", callback_data: "back_main" }]
+    ]}
+  });
+  return;
+}
+if (data === "back_main") {
+  await bot.sendMessage(query.message.chat.id, "👇 Choose an option:", {
+    reply_markup: { inline_keyboard: [
+      [{ text: "⛏️ START", callback_data: "menu_start" }, { text: "👛 WALLET", callback_data: "menu_wallet" }],
+      [{ text: "💳 CARD", callback_data: "menu_card" }, { text: "🛒 BUY", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }]
+    ]}
+  });
+  return;
+       }
 if (data === "claim_pure") {
   let user = await getUser(query.from.id);
   let now = Date.now();
