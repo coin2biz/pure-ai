@@ -376,6 +376,11 @@ if (data === "claim_pure") {
   await bot.answerCallbackQuery(query.id);
   return;
 }
+  if (data === "type_website" || data === "type_bot") {
+  await bot.sendMessage(query.message.chat.id, "Please send your URL");
+  await bot.answerCallbackQuery(query.id);
+  return;
+  }
 if (data.startsWith("approve_") || data.startsWith("reject_")) {
   try {
     let parts = data.split("_"); let action = parts[0]; let withdrawId = parts[1]; let userId = parts[2];
