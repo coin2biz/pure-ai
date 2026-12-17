@@ -408,27 +408,28 @@ if (data === "claim_pure") {
 }
 if (data.startsWith("approve_") || data.startsWith("reject_")) {
   try {
-    let parts = data.split("_"); let action = parts[0]; let withdrawId = parts[1]; let userId = parts[2];
-    let user = await getUser(userId); let w = (user.pendingWithdraws || []).find(x => x.id == withdrawId);
-    if(!w || w.status !== 'PENDING'){ return bot.answerCallbackQuery(query.id, { text: "Already done!" }); }
-    if(action === "approve"){
-      if(w.amount > user.balance){ return bot.sendMessage(msg.chat.id, "Balance low! User balance: " + user.balance); }
-      user.balance -= w.amount; w.status = 'PAID';
-      if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status == 'PENDING' && x.amount == w.amount); if(h){ h.status = 'PAID'; h.wallet = w.wallet; h.txHash = w.txHash || ''; } }
-      await user.save(); await bot.sendMessage(userId, `WITHDRAW APPROVED!\n${w.amount} PURE sent to ${w.wallet}\nNew Balance: ${user.balance}`); await bot.sendMessage(msg.chat.id, `Approved - ${w.amount} PURE to ${userId}\nWallet: ${w.wallet}\nNow send token manually, then send Tx Hash to user.`);
-      try {
-        const maskedWallet = w.wallet ? w.wallet.slice(0,4) + "..." + w.wallet.slice(-4) : "";
-        const maskedUser = String(userId).slice(-4);
-        await bot.sendMessage('@pureaiofficialchannel', 'Payout Done - User: ' + maskedUser + ' - Amount: ' + w.amount + ' PURE - Wallet: ' + maskedWallet + ' - Start Mining: @pureaitoken_bot #payout');
-
-      } catch(e) { console.log("Channel Post Error", e.message); }
-    } } else {
-      w.status = 'REJECTED';
-      if(user.WithdrawalHistory) { let h = user.WithdrawalHistory.find(x => x.status === 'PENDING' && x.amount == w.amount); if(h) h.status = 'REJECTED'; }
-      await user.save(); await bot.sendMessage(userId, `Withdraw Rejected - ${w.amount} PURE. Balance not cut, same balance remains.`); await bot.sendMessage(msg.chat.id, `Rejected - ${w.amount} PURE to ${userId}`);
+    const [action, userId, amountStr] = data.split("_");
+    const amount = parseFloat(amountStr);
+    const w = await Withdrawal.findOne({ userId, amount, status: "pending" }).sort({ createdAt: -1 });
+    if (!w) { await bot.answerCallbackQuery(query.id, { text: "Withdrawal not found", show_alert: true }); return; }
+    if (action === "approve") {
+      if (w.amount > 300) { await bot.answerCallbackQuery(query.id, { text: "Withdrawal amount too high", show_alert: true }); return; }
+      await Withdrawal.findByIdAndUpdate(w._id, { status: "approved" });
+      if (user.WithdrawalHistory) {
+        let h = user.WithdrawalHistory.find(x => x.amount === w.amount && x.status === "pending");
+        if (h) h.status = "approved";
+        try { await user.save(); } catch(e){ console.log("Channel Post Error", e.message); }
+      }
+    } else {
+      await Withdrawal.findByIdAndUpdate(w._id, { status: "rejected" });
+      if (user.WithdrawalHistory) {
+        let h = user.WithdrawalHistory.find(x => x.amount === w.amount && x.status === "pending");
+        if (h) h.status = "rejected";
+      }
+      bot.answerCallbackQuery(query.id, { text: "Withdrawal rejected", show_alert: true });
     }
-    bot.answerCallbackQuery(query.id, { text: "Done!" });
-} } catch(e){ console.log("Approve Error", e.message); } return;
+  } catch(e){ console.log("Approve Error", e.message); }
+  return;
 }
 if (data === "change_wallet") { bot.sendMessage(msg.chat.id, "Send your new wallet address") }
 if (data === "confirm_withdraw") { let u = await getUser(query.from.id); bot.sendMessage(msg.chat.id, "Pay 0.1 TON fee. Then send screenshot. Your PURE will be sent to " + u.wallet) }
