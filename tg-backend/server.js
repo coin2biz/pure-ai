@@ -381,25 +381,18 @@ if (data === "back_main") {
   });
   return;
 }
-}
-if (data === "menu_card") {
-  await bot.sendMessage(query.message.chat.id, "💳 CARD MENU", {
-    reply_markup: { inline_keyboard: [
-      [{ text: "Stake", callback_data: "btn_stake" }, { text: "Staking", callback_data: "btn_staking" }],
-      [{ text: "Unstake", callback_data: "btn_unstake" }, { text: "⬅️ Back", callback_data: "back_main" }]
-    ]}
-  });
-  return;
-}
-if (data === "back_main") {
-  await bot.sendMessage(query.message.chat.id, "👇 Choose an option:", {
-    reply_markup: { inline_keyboard: [
-      [{ text: "⛏️ START", callback_data: "menu_start" }, { text: "👛 WALLET", callback_data: "menu_wallet" }],
-      [{ text: "💳 CARD", callback_data: "menu_card" }, { text: "🛒 BUY", url: "https://dedust.io/coins/EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf" }]
-    ]}
-  });
-  return;
-       }
+ if (data === "btn_mine") { await bot.sendMessage(query.message.chat.id, "⛏️ Mining started! Type /mine"); return; }
+if (data === "btn_daily") { await bot.sendMessage(query.message.chat.id, "🎁 Daily Bonus! Type /daily"); return; }
+if (data === "btn_referral") { await bot.sendMessage(query.message.chat.id, "👥 Referral! Type /referral"); return; }
+if (data === "btn_balance") { await bot.sendMessage(query.message.chat.id, "💰 Balance! Type /balance"); return; }
+if (data === "btn_setwallet") { await bot.sendMessage(query.message.chat.id, "👛 Set Wallet! Type /setwallet"); return; }
+if (data === "btn_withdraw") { await bot.sendMessage(query.message.chat.id, "💸 Withdrawal! Type /withdraw"); return; }
+if (data === "btn_buy") { await bot.sendMessage(query.message.chat.id, "🛒 Buy! Type /buy"); return; }
+if (data === "btn_chat") { await bot.sendMessage(query.message.chat.id, "💬 Chat! Type /chat"); return; }
+if (data === "btn_stake") { await bot.sendMessage(query.message.chat.id, "📈 Stake! Type /stake"); return; }
+if (data === "btn_staking") { await bot.sendMessage(query.message.chat.id, "📈 Staking! Type /staking"); return; }
+if (data === "btn_unstake") { await bot.sendMessage(query.message.chat.id, "📉 Unstake! Type /unstake"); return; }
+
 if (data === "claim_pure") {
   let user = await getUser(query.from.id);
   let now = Date.now();
