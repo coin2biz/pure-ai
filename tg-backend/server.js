@@ -223,6 +223,8 @@ pendingFee: { type: Number, default: 0 },
 pendingUserGets: { type: Number, default: 0 }
 });
 const User = mongoose.model('User', UserSchema);
+const uptimerPaymentWaiting = {};
+const uptimerWaitingTxn = {};
 const uptimerWaiting = {};
 async function getUser(id) {
 let user = await User.findOne({ userId: id.toString() });
