@@ -15,6 +15,16 @@ app.use(express.static(__dirname));
 const token = process.env.BOT_TOKEN;
 const bot = new TelegramBot(token, { polling: true });
 const ADMIN_ID = "6978164887";
+const AIWALLET_KEY = process.env.AIWALLET_KEY;
+async function reportStart(userId) {
+  try {
+    await fetch("https://api.theaiwallet.com/pay/reportStart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + AIWALLET_KEY },
+      body: JSON.stringify({ user_id: userId })
+    });
+  } catch(e) { console.log("reportStart failed", e.message) }
+}
 
 // --- ADMIN PANEL ---
 bot.onText(/\/admin/, async (msg) => {
