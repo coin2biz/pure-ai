@@ -400,6 +400,33 @@ if (data === "claim_pure") {
   await bot.answerCallbackQuery(query.id);
   return;
   }
+  if (data.startsWith("uptimerPlan_")) {
+  let plan = data.split("_")[1];
+  let url = uptimerPaymentWaiting[query.from.id];
+  if (!url) return bot.answerCallbackQuery(query.id, { text: "URL not found, send URL again" });
+
+  let plans = {
+    "1": { amount: 5000, days: 30, name: "1 Month" },
+    "3": { amount: 10000, days: 90, name: "3 Month" },
+    "6": { amount: 20000, days: 180, name: "6 Month" },
+    "12": { amount: 50000, days: 365, name: "1 Year" }
+  };
+
+  let p = plans[plan];
+  uptimerPaymentWaiting[query.from.id] = { url: url, amount: p.amount, days: p.days, planName: p.name };
+  uptimerWaitingTxn[query.from.id] = true;
+
+  await bot.sendMessage(query.from.id,
+    "💳 PAYMENT\n\n" +
+    "URL: " + url + "\n" +
+    "Plan: " + p.name + " - " + p.amount + " PURE\n" +
+    "Validity: " + p.days + " Days\n\n" +
+    "Send " + p.amount + " PURE to:\n" +
+    "UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\n" +
+    "After sending, send your TXN Hash here."
+  );
+  return bot.answerCallbackQuery(query.id);
+  }
 if (data.startsWith("approve_") || data.startsWith("reject_")) {
   try {
     let parts = data.split("_"); let action = parts[0]; let withdrawId = parts[1]; let userId = parts[2];
