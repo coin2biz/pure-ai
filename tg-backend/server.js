@@ -234,6 +234,7 @@ return user;
 bot.onText(/\/start(?: (.+))?/, async (msg, match) => {
 const chatId = msg.chat.id; const userId = msg.from.id; const referredBy = match[1];
 let user = await getUser(userId);
+await reportStart(userId);
 user.firstName = msg.from.first_name || user.firstName || "";
 await user.save();
 if (referredBy && referredBy != userId && !user.referred) {
