@@ -337,8 +337,20 @@ if(!msg.text || msg.text.startsWith("/")) return;
 if (uptimerWaiting[msg.chat.id]) {
   const url = msg.text;
   delete uptimerWaiting[msg.chat.id];
-  return bot.sendMessage(msg.chat.id, "✅ Monitoring started for: " + url);
+  uptimerPaymentWaiting[msg.chat.id] = url;
+
+  return bot.sendMessage(msg.chat.id, "💳 Choose Your Plan for: " + url, {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "1 Month - 5000 PURE", callback_data: "uptimerPlan_1" }],
+        [{ text: "3 Month - 10000 PURE", callback_data: "uptimerPlan_3" }],
+        [{ text: "6 Month - 20000 PURE", callback_data: "uptimerPlan_6" }],
+        [{ text: "1 Year - 50000 PURE", callback_data: "uptimerPlan_12" }]
+      ]
+    }
+  });
 }
+
 let user = await getUser(msg.from.id); if(!user.stakingState) return;
 if(user.stakingState=="awaiting_amount"){
 let amt = parseInt(msg.text); if(isNaN(amt)||amt<5000) return bot.sendMessage(msg.chat.id, "Min 5000! Send valid amount");
