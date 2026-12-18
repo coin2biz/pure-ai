@@ -336,6 +336,31 @@ bot.sendMessage(chatId, `STAKED!\nAmount: ${amount}\nLock: ${days}D\nReward: ${r
 }
 bot.on("message", async (msg) => {
 if(!msg.text || msg.text.startsWith("/")) return;
+if (uptimerWaitingTxn[msg.chat.id]) {
+  const txn = msg.text.trim();
+  delete uptimerWaitingTxn[msg.chat.id];
+  const data = uptimerPaymentWaiting[msg.chat.id];
+  if (!data) return;
+
+  await bot.sendMessage(ADMIN_ID,
+    "🔔 UPTIMER PAYMENT APPROVAL\n\n" +
+    "User ID: " + msg.chat.id + "\n" +
+    "URL: " + data.url + "\n" +
+    "Plan: " + data.planName + " - " + data.amount + " PURE\n" +
+    "Validity: " + data.days + " Days\n" +
+    "TXN: " + txn,
+    {
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: "✅ Approve", callback_data: "approveUp_" + msg.chat.id }],
+          [{ text: "❌ Reject", callback_data: "rejectUp_" + msg.chat.id }]
+        ]
+      }
+    }
+  );
+
+  return bot.sendMessage(msg.chat.id, "⏳ TXN submitted to admin approval. Wait for approval.");
+}
 if (uptimerWaiting[msg.chat.id]) {
   const url = msg.text;
   delete uptimerWaiting[msg.chat.id];
