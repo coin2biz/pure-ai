@@ -454,6 +454,22 @@ if (data === "claim_pure") {
   );
   return bot.answerCallbackQuery(query.id);
   }
+  if (data.startsWith("approveUp_") || data.startsWith("rejectUp_")) {
+  const userId = data.split("_")[1];
+  const isApprove = data.startsWith("approveUp_");
+  const pdata = uptimerPaymentWaiting[userId];
+  if (!pdata) return bot.answerCallbackQuery(query.id, { text: "Not found" });
+  delete uptimerPaymentWaiting[userId];
+
+  if (isApprove) {
+    await bot.sendMessage(userId, "✅ Approved. Monitoring started for: " + pdata.url + "\nPlan: " + pdata.planName + "\nValidity: " + pdata.days + " Days");
+    await bot.editMessageText("✅ Approved - " + pdata.url, { chat_id: query.message.chat.id, message_id: query.message.message_id });
+  } else {
+    await bot.sendMessage(userId, "❌ Payment rejected for: " + pdata.url + ". Contact Admin.");
+    await bot.editMessageText("❌ Rejected - " + pdata.url, { chat_id: query.message.chat.id, message_id: query.message.message_id });
+  }
+  return bot.answerCallbackQuery(query.id);
+  }
 if (data.startsWith("approve_") || data.startsWith("reject_")) {
   try {
     let parts = data.split("_"); let action = parts[0]; let withdrawId = parts[1]; let userId = parts[2];
