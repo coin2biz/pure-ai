@@ -601,6 +601,32 @@ bot.on('message', (msg) => {
     });
   }
 });
+// ===== SUPPORT - 5 QUESTIONS =====
+bot.onText(/\/support/, (msg) => {
+  bot.sendMessage(msg.chat.id, "👋 Select your doubt:", {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "💰 How to Pay?", callback_data: "sup_pay" }],
+        [{ text: "🚀 How to Host My Bot?", callback_data: "sup_host" }],
+        [{ text: "🔧 My Bot is Not Working", callback_data: "sup_down" }],
+        [{ text: "⏰ When My Hosting Expires?", callback_data: "sup_expire" }],
+        [{ text: "📦 What is 1 Year Plan?", callback_data: "sup_plan" }]
+      ]
+    }
+  });
+});
+
+bot.on('callback_query', (query) => {
+  if (!query.data.startsWith("sup_")) return;
+  const chatId = query.message.chat.id;
+  let reply = "";
+  if (query.data === "sup_pay") reply = "💰 How to Pay?\n\nPay 500000 PURE to:\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nAfter payment, send your Transaction Hash here.";
+  if (query.data === "sup_host") reply = "🚀 How to Host My Bot?\n\n1. Send /hosting\n2. Send your Bot Token from @BotFather\n3. Select 1 Year Plan\n4. Pay and send Hash\nYour bot will go live 24/7.";
+  if (query.data === "sup_down") reply = "🔧 My Bot is Not Working\n\nCheck this:\n1. Token correct-a?\n2. Payment approved-a?\n3. Wait 2 mins and try /hosting again";
+  if (query.data === "sup_expire") reply = "⏰ When My Hosting Expires?\n\nYour hosting is valid for 1 Year from payment date.\nSend /mybots to check expiry date.";
+  if (query.data === "sup_plan") reply = "📦 What is 1 Year Plan?\n\n1 Year Plan = 500000 PURE\n- 24/7 Hosting\n- Auto Restart\n- Fast Server\n- Full Support";
+  bot.sendMessage(chatId, reply);
+});
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
 
 
