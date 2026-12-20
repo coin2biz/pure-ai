@@ -471,10 +471,22 @@ if (data === "claim_pure") {
     await user.save();
     await bot.sendMessage(query.message.chat.id, "⛏️ Mined 50 PURE! Balance: " + user.balance);
   }
-  if (data === 'dbPlan_12') {
-  await bot.sendMessage(msg.chat.id, "Database 1 Year Plan - 500000 PURE");
+  if (data === 'db_type_website') {
+  await bot.sendMessage(query.message.chat.id, "Website Database - Select Plan:", {
+    reply_markup: { inline_keyboard: [[{ text: "1 Year - 500000 PURE", callback_data: "dbPlan_12" }]] }
+  });
+  return;
 }
-  await bot.answerCallbackQuery(query.id);
+
+if (data === 'db_type_bot') {
+  await bot.sendMessage(query.message.chat.id, "Bot Database - Select Plan:", {
+    reply_markup: { inline_keyboard: [[{ text: "1 Year - 500000 PURE", callback_data: "dbPlan_12" }]] }
+  });
+  return;
+}
+
+if (data === 'dbPlan_12') {
+  await bot.sendMessage(query.message.chat.id, "Database 1 Year Plan - 500000 PURE");
   return;
 }
   if (data === "type_website" || data === "type_bot") {
