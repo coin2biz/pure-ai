@@ -564,7 +564,7 @@ if (data.startsWith("approve_") || data.startsWith("reject_")) {
 
 if (data === "change_wallet") { bot.sendMessage(msg.chat.id, "Send your new wallet address") }
 if (data === "confirm_withdraw") { let u = await getUser(query.from.id); bot.sendMessage(msg.chat.id, "Pay 0.1 TON fee. Then send screenshot. Your PURE will be sent to " + u.wallet) }
-});
+
 bot.onText(/\/wallet/, (msg) => { bot.sendMessage(msg.chat.id, "Send your TON wallet address"); });
 bot.onText(/^(UQ|EQ)[A-Za-z0-9-_]+$/, async (msg) => { let u = await getUser(msg.from.id); u.wallet = msg.text; u.stakingState = "none"; u.withdrawState = "none"; u.tempStakeAmount = 0; await u.save(); bot.sendMessage(msg.chat.id, "Wallet Saved Successfully"); });
 bot.onText(/\/history/, async (msg) => {
