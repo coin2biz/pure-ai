@@ -375,6 +375,9 @@ if (uptimerWaitingTxn[msg.chat.id]) {
 }
 if (uptimerWaiting[msg.chat.id]) {
   const url = msg.text;
+  if (!url.startsWith("https://t.me/") && !url.startsWith("https://") && !url.startsWith("http://")) {
+  return bot.sendMessage(msg.chat.id, "❌ Please send correct Bot / Website URL. Example: https://t.me/yourbot");
+  }
   delete uptimerWaiting[msg.chat.id];
   uptimerPaymentWaiting[msg.chat.id] = url;
 
