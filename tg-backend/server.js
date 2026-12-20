@@ -261,7 +261,17 @@ user.referred = true; await user.save();
 let refUser = await getUser(referredBy); refUser.referrals += 1; refUser.balance += 50; await refUser.save();
 try { bot.sendMessage(referredBy, "New referral! +50 PURE"); } catch(e) {}
 }
-bot.sendMessage(chatId, "Welcome to PURE AI Token!\n\nMine, Refer, Earn. Web3 Revolution!\n\n/mine - Mine 50 PURE\n/stats - Total Miners Live Stats\n/balance - Check balance\n/referral - Get your link\n/wallet - Set TON wallet\n/history - withdrawal history\n/withdraw - withdraw PURE\n/top - Top holders\n/daily - Daily Bonus\n/card - View Your Virtual PURE Card\n/stake - Stake PURE & Earn 20% Extra PURE (Min 5000)\n/staking - View your active stakes\n/unstake - Claim your staking rewards\nContract: EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf\nOfficial: https://t.me/pureaiofficialchannel\nBot: https://t.me/pureaitoken_bot\nX: https://x.com/pureaitoken");
+bot.sendMessage(chatId, "👋 Welcome to PURE AI Token!\n\nMine, Refer, Earn. Web3 Revolution!", {
+  reply_markup: {
+    inline_keyboard: [
+      [{ text: "⛏️ Mine", callback_data: "menu_mine" }, { text: "🎁 Daily", callback_data: "menu_daily" }],
+      [{ text: "🛒 Buy", callback_data: "menu_buy" }, { text: "⏱️ Uptimer", callback_data: "menu_uptimer" }],
+      [{ text: "🚀 Hosting", callback_data: "menu_hosting" }, { text: "💬 Support", callback_data: "menu_support" }],
+      [{ text: "💰 Wallet", callback_data: "menu_wallet" }, { text: "🎁 Referral", callback_data: "menu_referral" }],
+      [{ text: "📊 Staking", callback_data: "menu_staking" }, { text: "🏆 Top", callback_data: "menu_top" }],
+      [{ text: "📈 Stats", callback_data: "menu_stats" }]
+    ]
+  }
 });
 bot.onText(/\/buy/, async (msg) => {
   const chatId = msg.chat.id;
