@@ -566,7 +566,11 @@ bot.onText(/\/hosting/i, (msg) => {
 bot.on('message', (msg) => {
   const text = msg.text || "";
   if (text.includes(":") && text.length > 30) {
-    bot.sendMessage(msg.chat.id, "Done! Token Saved. Your Bot Hosting Started!");
+    bot.sendMessage(msg.chat.id, "✅ Token Saved!\n\nSelect Hosting Plan:", {
+  reply_markup: {
+    inline_keyboard: [
+      [{text: "1 Year - 500000 PURE", callback_data: "hostingPlan_12"}]
+    ]
   }
 });
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
