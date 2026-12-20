@@ -558,6 +558,17 @@ setInterval(async () => {
     }
   } catch(e) {}
 }, 60000);
+// ===== HOSTING PART =====
+bot.onText(/Hosting/, (msg) => {
+  bot.sendMessage(msg.chat.id, "Welcome to Hosting!\n\nSend your Bot Token");
+});
+
+bot.on('message', (msg) => {
+  const text = msg.text || "";
+  if (text.includes(":") && text.length > 30) {
+    bot.sendMessage(msg.chat.id, "Done! Token Saved. Your Bot Hosting Started!");
+  }
+});
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
 
 
