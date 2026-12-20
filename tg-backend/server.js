@@ -559,7 +559,7 @@ setInterval(async () => {
   } catch(e) {}
 }, 60000);
 // ===== HOSTING PART =====
-bot.onText(/Hosting/, (msg) => {
+bot.onText(/\/hosting/i, (msg) => {
   bot.sendMessage(msg.chat.id, "Welcome to Hosting!\n\nSend your Bot Token");
 });
 
