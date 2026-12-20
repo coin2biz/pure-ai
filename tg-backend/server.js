@@ -471,6 +471,9 @@ if (data === "claim_pure") {
     await user.save();
     await bot.sendMessage(query.message.chat.id, "⛏️ Mined 50 PURE! Balance: " + user.balance);
   }
+  if (data === 'dbPlan_12') {
+  await bot.sendMessage(msg.chat.id, "Database 1 Year Plan - 500000 PURE");
+}
   await bot.answerCallbackQuery(query.id);
   return;
 }
@@ -655,18 +658,6 @@ bot.onText(/\/database/, (msg) => {
   });
 });
 
-bot.on('callback_query', async (q) => {
-  const data = q.data;
-  if (data === 'db_type_website' || data === 'db_type_bot') {
-    bot.sendMessage(q.message.chat.id, "Select Plan:", {
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: "1 Year - 500000 PURE", callback_data: "dbPlan_12" }]
-        ]
-      }
-    });
-  }
-});
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
 
 
