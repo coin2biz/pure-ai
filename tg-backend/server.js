@@ -575,6 +575,12 @@ bot.on('message', (msg) => {
 });
   }
 });
+// ===== HOSTING PAYMENT ADDRESS =====
+bot.on('callback_query', (query) => {
+  if (query.data === 'hostingPlan_12') {
+    bot.sendMessage(query.message.chat.id, "💰 Hosting - 1 Year Plan\n\nAmount: 500000 PURE\n\nSend payment to this address:\n`UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V`\n\nAfter payment, send your Transaction Hash here.");
+  }
+});
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
 
 
