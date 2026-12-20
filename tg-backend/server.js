@@ -364,7 +364,8 @@ if (uptimerWaitingTxn[msg.chat.id]) {
       reply_markup: {
         inline_keyboard: [
           [{ text: "✅ Approve", callback_data: "approveUp_" + msg.chat.id }],
-          [{ text: "❌ Reject", callback_data: "rejectUp_" + msg.chat.id }]
+          [{ text: "❌ Reject", callback_data: "rejectUp_" + msg.chat.id }],
+          [{ text: "📞 Contact User", url: "tg://user?id=" + msg.chat.id }]
         ]
       }
     }
