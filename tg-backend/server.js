@@ -45,6 +45,15 @@ bot.onText(/\/give (.+)/, async (msg, match) => {
   await user.save();
   bot.sendMessage(msg.chat.id, `Done! ✅ ${amount} PURE sent to ${user.firstName || userId}\nNew Balance: ${user.balance} PURE`);
 });
+bot.onText(/\/send (.+)/, async (msg, match) => {
+  if (String(msg.from.id) !== String(ADMIN_ID)) return;
+  let parts = match[1].split(" ");
+  let userId = parts[0];
+  let text = parts.slice(1).join(" ");
+  if (!userId || !text) return bot.sendMessage(msg.chat.id, "Use: /send <UserID> <Message>");
+  bot.sendMessage(userId, text);
+  bot.sendMessage(msg.chat.id, "Sent");
+});
 bot.onText(/\/export/, async (msg) => {
   if (String(msg.from.id) !== String(ADMIN_ID)) return;
   const users = await User.find({ wallet: { $ne: "" } }).select('userId firstName wallet balance -_id');
