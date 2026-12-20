@@ -589,7 +589,7 @@ bot.on('message', (msg) => {
   // Hash anuppinadhu nu check pannu - periya text, token illa
   if (text.length > 20 && !text.includes(":") && !text.startsWith("/")) {
     hostingPaymentWaiting[msg.from.id] = { hash: text, userId: msg.from.id };
-    bot.sendMessage(msg.chat.id, "⏳ Payment proof received! Admin approval ku wait pannu da.");
+    bot.sendMessage(msg.chat.id, "⏳ Payment proof received! Please wait for admin approval.");
     // Admin ku anuppu
     bot.sendMessage(ADMIN_ID, "🔔 New Hosting Payment!\n\nUser: " + msg.from.id + "\nHash: " + text, {
       reply_markup: {
