@@ -581,6 +581,26 @@ bot.on('callback_query', (query) => {
     bot.sendMessage(query.message.chat.id, "💰 Hosting - 1 Year Plan\n\nAmount: 500000 PURE\n\nSend payment to this address:\n`UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V`\n\nAfter payment, send your Transaction Hash here.");
   }
 });
+// ===== HOSTING APPROVE SYSTEM =====
+let hostingPaymentWaiting = {};
+
+bot.on('message', (msg) => {
+  const text = msg.text || "";
+  // Hash anuppinadhu nu check pannu - periya text, token illa
+  if (text.length > 20 && !text.includes(":") && !text.startsWith("/")) {
+    hostingPaymentWaiting[msg.from.id] = { hash: text, userId: msg.from.id };
+    bot.sendMessage(msg.chat.id, "⏳ Payment proof received! Admin approval ku wait pannu da.");
+    // Admin ku anuppu
+    bot.sendMessage(ADMIN_ID, "🔔 New Hosting Payment!\n\nUser: " + msg.from.id + "\nHash: " + text, {
+      reply_markup: {
+        inline_keyboard: [
+          [{text: "✅ Approve", callback_data: "approveHosting_" + msg.from.id}],
+          [{text: "❌ Reject", callback_data: "rejectHosting_" + msg.from.id}]
+        ]
+      }
+    });
+  }
+});
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
 
 
