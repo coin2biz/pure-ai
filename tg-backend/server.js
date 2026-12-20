@@ -573,6 +573,8 @@ bot.on('message', (msg) => {
     ]
   }
 });
+  }
+});
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
 
 
