@@ -590,7 +590,7 @@ bot.onText(/\/hosting/i, (msg) => {
   bot.sendMessage(msg.chat.id, "Welcome to Hosting!\n\nSend your Bot Token");
 });
 
-bot.on('message', (msg) => {
+bot.on('message', async (msg) => {
   const text = msg.text || "";
   if (text.includes(":") && text.length > 30) {
   // Token Check
