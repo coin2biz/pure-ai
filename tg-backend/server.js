@@ -593,6 +593,19 @@ bot.onText(/\/hosting/i, (msg) => {
 bot.on('message', (msg) => {
   const text = msg.text || "";
   if (text.includes(":") && text.length > 30) {
+  // Token Check
+try {
+  const check = await fetch(`https://api.telegram.org/bot${text}/getMe`);
+  const result = await check.json();
+
+  if (!result.ok) {
+    return bot.sendMessage(chatId, "Invalid Token! Please send correct Bot Token.");
+  }
+} catch (e) {
+  return bot.sendMessage(chatId, "Token check failed! Please send again.");
+}
+
+bot.sendMessage(chatId, "Token Saved!");
     bot.sendMessage(msg.chat.id, "✅ Token Saved!\n\nSelect Hosting Plan:", {
   reply_markup: {
     inline_keyboard: [
