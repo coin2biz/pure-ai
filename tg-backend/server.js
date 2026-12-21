@@ -443,17 +443,17 @@ bot.sendMessage(msg.chat.id, "Confirm Your Withdrawal\n\nWallet - " + u.wallet +
 })
 bot.on("callback_query", async (query) => {
 let msg = query.message; let data = query.data || "";
-if (data === 'menu_mine') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/mine', message_id: query.message.message_id }) }
-if (data === 'menu_daily') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/daily', message_id: query.message.message_id }) }
-if (data === 'menu_buy') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/buy', message_id: query.message.message_id }) }
-if (data === 'menu_uptimer') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/uptimer', message_id: query.message.message_id }) }
-if (data === 'menu_hosting') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/hosting', message_id: query.message.message_id }) }
-if (data === 'menu_support') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/support', message_id: query.message.message_id }) }
-if (data === 'menu_wallet') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/wallet', message_id: query.message.message_id }) }
-if (data === 'menu_referral') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/referral', message_id: query.message.message_id }) }
-if (data === 'menu_staking') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/staking', message_id: query.message.message_id }) }
-if (data === 'menu_top') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/top', message_id: query.message.message_id }) }
-if (data === 'menu_stats') { await bot.answerCallbackQuery(query.id); bot.emit('message', { chat: query.message.chat, from: query.from, text: '/stats', message_id: query.message.message_id }) }
+if (data === 'menu_mine') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/mine', message_id: query.message.message_id }) }
+if (data === 'menu_daily') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/daily', message_id: query.message.message_id }) }
+if (data === 'menu_buy') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/buy', message_id: query.message.message_id }) }
+if (data === 'menu_uptimer') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/uptimer', message_id: query.message.message_id }) }
+if (data === 'menu_hosting') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/hosting', message_id: query.message.message_id }) }
+if (data === 'menu_support') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/support', message_id: query.message.message_id }) }
+if (data === 'menu_wallet') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/wallet', message_id: query.message.message_id }) }
+if (data === 'menu_referral') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/referral', message_id: query.message.message_id }) }
+if (data === 'menu_staking') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/staking', message_id: query.message.message_id }) }
+if (data === 'menu_top') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/top', message_id: query.message.message_id }) }
+if (data === 'menu_stats') { bot.emit('message', { chat: query.message.chat, from: query.from, text: '/stats', message_id: query.message.message_id }) }
 if (data === "sup_pay") { await bot.sendMessage(query.message.chat.id, "💰 How to Pay?\n\nPay 500000 PURE to:\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nAfter payment, send your Transaction Hash here."); await bot.answerCallbackQuery(query.id); return; }
 if (data === "sup_host") { await bot.sendMessage(query.message.chat.id, "🚀 How to Host My Bot?\n\n1. Send /hosting\n2. Send your Bot Token from @BotFather\n3. Select 1 Year Plan\n4. Pay and send Hash"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "sup_down") { await bot.sendMessage(query.message.chat.id, "🔧 My Bot is Not Working\n\n1. Token correct-a?\n2. Payment approved-a?\n3. Wait 2 mins and try /hosting again"); await bot.answerCallbackQuery(query.id); return; }
