@@ -624,7 +624,7 @@ bot.on('callback_query', (query) => {
 // ===== HOSTING APPROVE SYSTEM =====
 let hostingPaymentWaiting = {};
 
-bot.on('message', (msg) => {
+bot.on('message', async (msg) => {
   const text = msg.text || "";
   // Hash anuppinadhu nu check pannu - periya text, token illa
   if (text.length > 20 && !text.includes(":") && !text.startsWith("/")) {
