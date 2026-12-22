@@ -366,49 +366,54 @@ user.balance -= amount; user.stakes.push({amount, reward, total, days, start: Da
 bot.sendMessage(chatId, `STAKED!\nAmount: ${amount}\nLock: ${days}D\nReward: ${reward} (${rates[days]*100}%)\nReturn: ${total}\n\n/staking`, {parse_mode:"Markdown"});
 }
 bot.on("message", async (msg) => {
-if(!msg.text || msg.text.startsWith("/")) return;
-if (uptimerWaitingTxn[msg.chat.id]) {
-  const txn = msg.text.trim();
-  delete uptimerWaitingTxn[msg.chat.id];
-  const data = uptimerPaymentWaiting[msg.chat.id];
-  if (!data) return;
+  if (!msg.text || msg.text.startsWith("/")) return;
 
-  await bot.sendMessage(ADMIN_ID,
-    "🔔 UPTIMER PAYMENT APPROVAL\n\n" +
-    "User ID: " + msg.chat.id + "\n" +
-    "URL: " + data.url + "\n" +
-    "Plan: " + data.planName + " - " + data.amount + " TON\n" +
-    "Validity: " + data.days + " Days\n" +
-    "TXN: " + txn,
-    {
+  // 1. URL vaangura edam
+  if (uptimerWaiting[msg.chat.id]) {
+    const url = msg.text;
+    if (!url.startsWith("https://t.me/") && !url.startsWith("https://") && !url.startsWith("http://")) {
+      return bot.sendMessage(msg.chat.id, "❌ Please send correct Bot / Website URL. Example: https://t.me/yourbot");
+    }
+    delete uptimerWaiting[msg.chat.id];
+    uptimerPaymentWaiting[msg.chat.id] = { url: url };
+
+    return bot.sendMessage(msg.chat.id, "💳 Choose Your Plan for: " + url, {
       reply_markup: {
         inline_keyboard: [
-          [{ text: "✅ Approve", callback_data: "approveUp_" + msg.chat.id }],
-          [{ text: "❌ Reject", callback_data: "rejectUp_" + msg.chat.id }],
-          [{ text: "📞 Contact User", url: "tg://user?id=" + msg.chat.id }]
+          [{ text: "1 Year - 10 TON", callback_data: "uptimerPlan_12" }]
         ]
       }
-    }
-  );
-
-  return bot.sendMessage(msg.chat.id, "⏳ TXN submitted to admin approval. Wait for approval.");
-}
-if (uptimerWaiting[msg.chat.id]) {
-  const url = msg.text;
-  if (!url.startsWith("https://t.me/") && !url.startsWith("https://") && !url.startsWith("http://")) {
-  return bot.sendMessage(msg.chat.id, "❌ Please send correct Bot / Website URL. Example: https://t.me/yourbot");
+    });
   }
-  delete uptimerWaiting[msg.chat.id];
-  uptimerPaymentWaiting[msg.chat.id] = url;
 
-  return bot.sendMessage(msg.chat.id, "💳 Choose Your Plan for: " + url, {
-    reply_markup: {
-      inline_keyboard: [
-        [{ text: "1 Year - 10 TON", callback_data: "uptimerPlan_12" }]
-      ]
-    }
-  });
-}
+  // 2. TXN vaangura edam
+  if (uptimerWaitingTxn[msg.chat.id]) {
+    const txn = msg.text.trim();
+    delete uptimerWaitingTxn[msg.chat.id];
+    const data = uptimerPaymentWaiting[msg.chat.id];
+    if (!data) return;
+
+    await bot.sendMessage(ADMIN_ID,
+      "🔔 UPTIMER PAYMENT APPROVAL\n\n" +
+      "User ID: " + msg.chat.id + "\n" +
+      "URL: " + data.url + "\n" +
+      "Plan: " + data.planName + " - " + data.amount + " TON\n" +
+      "Validity: " + data.days + " Days\n" +
+      "TXN: " + txn,
+      {
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: "✅ Approve", callback_data: "approveUp_" + msg.chat.id }],
+            [{ text: "❌ Reject", callback_data: "rejectUp_" + msg.chat.id }],
+            [{ text: "📞 Contact User", url: "tg://user?id=" + msg.chat.id }]
+          ]
+        }
+      }
+    );
+
+    return bot.sendMessage(msg.chat.id, "⏳ TXN submitted to admin approval. Wait for approval.");
+  }
+});
 
 let user = await getUser(msg.from.id); if(!user.stakingState) return;
 if(user.stakingState=="awaiting_amount"){
