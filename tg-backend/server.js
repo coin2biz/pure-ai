@@ -491,9 +491,9 @@ if (data === "claim_pure") {
   await bot.sendMessage(query.from.id,
     "💳 PAYMENT\n\n" +
     "URL: " + url + "\n" +
-    "Plan: " + p.name + " - " + p.amount + " PURE\n" +
+    "Plan: " + p.name + " - " + p.amount + " TON\n" +
     "Validity: " + p.days + " Days\n\n" +
-    "Send " + p.amount + " PURE to:\n" +
+    "Send " + p.amount + " TON to:\n" +
     "UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\n" +
     "After sending, send your TXN Hash here."
   );
