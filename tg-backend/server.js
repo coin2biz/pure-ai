@@ -455,7 +455,7 @@ if (data === "sup_pay") { await bot.sendMessage(query.message.chat.id, "💰 How
 if (data === "sup_host") { await bot.sendMessage(query.message.chat.id, "🚀 How to Host My Bot?\n\n1. Send /hosting\n2. Send your Bot Token from @BotFather\n3. Select 1 Year Plan\n4. Pay and send Hash"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "sup_down") { await bot.sendMessage(query.message.chat.id, "🔧 My Bot is Not Working\n\n1. Token correct-a?\n2. Payment approved-a?\n3. Wait 2 mins and try /hosting again"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "sup_expire") { await bot.sendMessage(query.message.chat.id, "⏰ When My Hosting Expires?\n\nYour hosting is valid for 1 Year from payment date.\nSend /mybots to check expiry date."); await bot.answerCallbackQuery(query.id); return; }
-if (data === "sup_plan") { await bot.sendMessage(query.message.chat.id, "📦 What is 1 Year Plan?\n\n1 Year Plan = 500000 PURE\n- 24/7 Hosting\n- Auto Restart\n- Fast Server\n- Full Support"); await bot.answerCallbackQuery(query.id); return; }
+if (data === "sup_plan") { await bot.sendMessage(query.message.chat.id, "📦 What is 1 Year Plan?\n\n1 Year Plan = 10 TON\n- 24/7 Hosting\n- Auto Restart\n- Fast Server\n- Full Support"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "claim_pure") {
   let user = await getUser(query.from.id);
   let now = Date.now();
