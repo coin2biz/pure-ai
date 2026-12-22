@@ -15,6 +15,16 @@ app.use(express.static(__dirname));
 const token = process.env.BOT_TOKEN;
 const bot = new TelegramBot(token, { polling: true });
 const ADMIN_ID = "6978164887";
+const AIWALLET_KEY = process.env.AIWALLET_KEY;
+async function reportStart(userId) {
+  try {
+    await fetch("https://api.theaiwallet.com/pay/reportStart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + AIWALLET_KEY },
+      body: JSON.stringify({ user_id: userId })
+    });
+  } catch(e) { console.log("reportStart failed", e.message) }
+}
 
 // --- ADMIN PANEL ---
 bot.onText(/\/admin/, async (msg) => {
@@ -34,6 +44,15 @@ bot.onText(/\/give (.+)/, async (msg, match) => {
   user.balance += amount;
   await user.save();
   bot.sendMessage(msg.chat.id, `Done! ✅ ${amount} PURE sent to ${user.firstName || userId}\nNew Balance: ${user.balance} PURE`);
+});
+bot.onText(/\/send (.+)/, async (msg, match) => {
+  if (String(msg.from.id) !== String(ADMIN_ID)) return;
+  let parts = match[1].split(" ");
+  let userId = parts[0];
+  let text = parts.slice(1).join(" ");
+  if (!userId || !text) return bot.sendMessage(msg.chat.id, "Use: /send <UserID> <Message>");
+  bot.sendMessage(userId, text);
+  bot.sendMessage(msg.chat.id, "Sent");
 });
 bot.onText(/\/export/, async (msg) => {
   if (String(msg.from.id) !== String(ADMIN_ID)) return;
@@ -223,6 +242,9 @@ pendingFee: { type: Number, default: 0 },
 pendingUserGets: { type: Number, default: 0 }
 });
 const User = mongoose.model('User', UserSchema);
+const uptimerPaymentWaiting = {};
+const uptimerWaitingTxn = {};
+const uptimerWaiting = {};
 async function getUser(id) {
 let user = await User.findOne({ userId: id.toString() });
 if (!user) { user = await User.create({ userId: id.toString(), balance: 10 }); }
@@ -231,6 +253,7 @@ return user;
 bot.onText(/\/start(?: (.+))?/, async (msg, match) => {
 const chatId = msg.chat.id; const userId = msg.from.id; const referredBy = match[1];
 let user = await getUser(userId);
+await reportStart(userId);
 user.firstName = msg.from.first_name || user.firstName || "";
 await user.save();
 if (referredBy && referredBy != userId && !user.referred) {
@@ -238,7 +261,18 @@ user.referred = true; await user.save();
 let refUser = await getUser(referredBy); refUser.referrals += 1; refUser.balance += 50; await refUser.save();
 try { bot.sendMessage(referredBy, "New referral! +50 PURE"); } catch(e) {}
 }
-bot.sendMessage(chatId, "Welcome to PURE AI Token!\n\nMine, Refer, Earn. Web3 Revolution!\n\n/mine - Mine 50 PURE\n/stats - Total Miners Live Stats\n/balance - Check balance\n/referral - Get your link\n/wallet - Set TON wallet\n/history - withdrawal history\n/withdraw - withdraw PURE\n/top - Top holders\n/daily - Daily Bonus\n/card - View Your Virtual PURE Card\n/stake - Stake PURE & Earn 20% Extra PURE (Min 5000)\n/staking - View your active stakes\n/unstake - Claim your staking rewards\nContract: EQAS3BU-wKhd97ESu2HGodWYhh-yA6VBoC9gl4vEYz4LtxIf\nOfficial: https://t.me/pureaiofficialchannel\nBot: https://t.me/pureaitoken_bot\nX: https://x.com/pureaitoken");
+bot.sendMessage(chatId, "👋 Welcome to PURE AI Token!\n\nMine, Refer, Earn. Web3 Revolution!", {
+  reply_markup: {
+    inline_keyboard: [
+      [{ text: "⛏️ Mine", callback_data: "menu_mine" }, { text: "🎁 Daily", callback_data: "menu_daily" }],
+      [{ text: "🛒 Buy", callback_data: "menu_buy" }, { text: "⏱️ Uptimer", callback_data: "menu_uptimer" }],
+      [{ text: "🚀 Hosting", callback_data: "menu_hosting" }, { text: "💬 Support", callback_data: "menu_support" }],
+      [{ text: "💰 Wallet", callback_data: "menu_wallet" }, { text: "🎁 Referral", callback_data: "menu_referral" }],
+      [{ text: "📊 Staking", callback_data: "menu_staking" }, { text: "🏆 Top", callback_data: "menu_top" }],
+      [{ text: "📈 Stats", callback_data: "menu_stats" }]
+    ]
+  }
+});
 });
 bot.onText(/\/buy/, async (msg) => {
   const chatId = msg.chat.id;
@@ -253,6 +287,19 @@ bot.onText(/\/buy/, async (msg) => {
     }
   );
 });
+bot.onText(/\/uptimer/, (msg) => {
+  const chatId = msg.chat.id;
+  bot.sendMessage(chatId, 'Choose Type:', {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "Website", callback_data: "type_website" }],
+        [{ text: "Bot", callback_data: "type_bot" }]
+      ]
+    }
+  });
+});
+[{ text: "🌐 Website Monitoring Now", callback_data: "type_website" }],
+[{ text: "🤖 Bot Monitoring Now", callback_data: "type_bot" }]
 const Jimp = require('jimp');
 const axios = require('axios');
 bot.onText(/\/card/, async (msg) => {
@@ -320,6 +367,49 @@ bot.sendMessage(chatId, `STAKED!\nAmount: ${amount}\nLock: ${days}D\nReward: ${r
 }
 bot.on("message", async (msg) => {
 if(!msg.text || msg.text.startsWith("/")) return;
+if (uptimerWaitingTxn[msg.chat.id]) {
+  const txn = msg.text.trim();
+  delete uptimerWaitingTxn[msg.chat.id];
+  const data = uptimerPaymentWaiting[msg.chat.id];
+  if (!data) return;
+
+  await bot.sendMessage(ADMIN_ID,
+    "🔔 UPTIMER PAYMENT APPROVAL\n\n" +
+    "User ID: " + msg.chat.id + "\n" +
+    "URL: " + data.url + "\n" +
+    "Plan: " + data.planName + " - " + data.amount + " PURE\n" +
+    "Validity: " + data.days + " Days\n" +
+    "TXN: " + txn,
+    {
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: "✅ Approve", callback_data: "approveUp_" + msg.chat.id }],
+          [{ text: "❌ Reject", callback_data: "rejectUp_" + msg.chat.id }],
+          [{ text: "📞 Contact User", url: "tg://user?id=" + msg.chat.id }]
+        ]
+      }
+    }
+  );
+
+  return bot.sendMessage(msg.chat.id, "⏳ TXN submitted to admin approval. Wait for approval.");
+}
+if (uptimerWaiting[msg.chat.id]) {
+  const url = msg.text;
+  if (!url.startsWith("https://t.me/") && !url.startsWith("https://") && !url.startsWith("http://")) {
+  return bot.sendMessage(msg.chat.id, "❌ Please send correct Bot / Website URL. Example: https://t.me/yourbot");
+  }
+  delete uptimerWaiting[msg.chat.id];
+  uptimerPaymentWaiting[msg.chat.id] = url;
+
+  return bot.sendMessage(msg.chat.id, "💳 Choose Your Plan for: " + url, {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "1 Year - 10 TON", callback_data: "uptimerPlan_12" }]
+      ]
+    }
+  });
+}
+
 let user = await getUser(msg.from.id); if(!user.stakingState) return;
 if(user.stakingState=="awaiting_amount"){
 let amt = parseInt(msg.text); if(isNaN(amt)||amt<5000) return bot.sendMessage(msg.chat.id, "Min 5000! Send valid amount");
@@ -350,6 +440,22 @@ bot.sendMessage(msg.chat.id, "Confirm Your Withdrawal\n\nWallet - " + u.wallet +
 })
 bot.on("callback_query", async (query) => {
 let msg = query.message; let data = query.data || "";
+if (data === 'menu_mine') { await bot.sendMessage(query.message.chat.id, "⛏️ Mining: Send /mine to start mining!"); return; }
+if (data === 'menu_daily') { await bot.sendMessage(query.message.chat.id, "🎁 Daily Reward: Send /daily to claim!"); return; }
+if (data === 'menu_buy') { await bot.sendMessage(query.message.chat.id, "🛒 Buy: Send /buy to buy!"); return; }
+if (data === 'menu_uptimer') { await bot.sendMessage(query.message.chat.id, "⏱️ Uptimer: Send /uptimer to check!"); return; }
+if (data === 'menu_hosting') { await bot.sendMessage(query.message.chat.id, "🚀 Hosting: Send /hosting to view plans!"); return; }
+if (data === 'menu_support') { await bot.sendMessage(query.message.chat.id, "💬 Support: Send /support for help!"); return; }
+if (data === 'menu_wallet') { await bot.sendMessage(query.message.chat.id, "💰 Wallet: Send /wallet to view wallet!"); return; }
+if (data === 'menu_referral') { await bot.sendMessage(query.message.chat.id, "🎁 Referral: Send /referral to view referral!"); return; }
+if (data === 'menu_staking') { await bot.sendMessage(query.message.chat.id, "📊 Staking: Send /staking to view staking!"); return; }
+if (data === 'menu_top') { await bot.sendMessage(query.message.chat.id, "🏆 Top: Send /top to view leaderboard!"); return; }
+if (data === 'menu_stats') { await bot.sendMessage(query.message.chat.id, "📈 Stats: Send /stats to view stats!"); return; }
+if (data === "sup_pay") { await bot.sendMessage(query.message.chat.id, "💰 How to Pay?\n\nPay 500000 PURE to:\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nAfter payment, send your Transaction Hash here."); await bot.answerCallbackQuery(query.id); return; }
+if (data === "sup_host") { await bot.sendMessage(query.message.chat.id, "🚀 How to Host My Bot?\n\n1. Send /hosting\n2. Send your Bot Token from @BotFather\n3. Select 1 Year Plan\n4. Pay and send Hash"); await bot.answerCallbackQuery(query.id); return; }
+if (data === "sup_down") { await bot.sendMessage(query.message.chat.id, "🔧 My Bot is Not Working\n\n1. Token correct-a?\n2. Payment approved-a?\n3. Wait 2 mins and try /hosting again"); await bot.answerCallbackQuery(query.id); return; }
+if (data === "sup_expire") { await bot.sendMessage(query.message.chat.id, "⏰ When My Hosting Expires?\n\nYour hosting is valid for 1 Year from payment date.\nSend /mybots to check expiry date."); await bot.answerCallbackQuery(query.id); return; }
+if (data === "sup_plan") { await bot.sendMessage(query.message.chat.id, "📦 What is 1 Year Plan?\n\n1 Year Plan = 500000 PURE\n- 24/7 Hosting\n- Auto Restart\n- Fast Server\n- Full Support"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "claim_pure") {
   let user = await getUser(query.from.id);
   let now = Date.now();
@@ -363,6 +469,52 @@ if (data === "claim_pure") {
   await bot.answerCallbackQuery(query.id);
   return;
 }
+  if (data === "type_website" || data === "type_bot") {
+  uptimerWaiting[query.message.chat.id] = data;
+  await bot.sendMessage(query.message.chat.id, "Please send your URL");
+  await bot.answerCallbackQuery(query.id);
+  return;
+  }
+  if (data.startsWith("uptimerPlan_")) {
+  let plan = data.split("_")[1];
+  let url = uptimerPaymentWaiting[query.from.id];
+  if (!url) return bot.answerCallbackQuery(query.id, { text: "URL not found, send URL again" });
+
+  let plans = {
+    "12": { amount: 10, days: 365, name: "1 Year" }
+  };
+
+  let p = plans[plan];
+  uptimerPaymentWaiting[query.from.id] = { url: url, amount: p.amount, days: p.days, planName: p.name };
+  uptimerWaitingTxn[query.from.id] = true;
+
+  await bot.sendMessage(query.from.id,
+    "💳 PAYMENT\n\n" +
+    "URL: " + url + "\n" +
+    "Plan: " + p.name + " - " + p.amount + " PURE\n" +
+    "Validity: " + p.days + " Days\n\n" +
+    "Send " + p.amount + " PURE to:\n" +
+    "UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\n" +
+    "After sending, send your TXN Hash here."
+  );
+  return bot.answerCallbackQuery(query.id);
+  }
+  if (data.startsWith("approveUp_") || data.startsWith("rejectUp_")) {
+  const userId = data.split("_")[1];
+  const isApprove = data.startsWith("approveUp_");
+  const pdata = uptimerPaymentWaiting[userId];
+  if (!pdata) return bot.answerCallbackQuery(query.id, { text: "Not found" });
+  delete uptimerPaymentWaiting[userId];
+
+  if (isApprove) {
+    await bot.sendMessage(userId, "✅ Approved. Monitoring started for: " + pdata.url + "\nPlan: " + pdata.planName + "\nValidity: " + pdata.days + " Days");
+    await bot.editMessageText("✅ Approved - " + pdata.url, { chat_id: query.message.chat.id, message_id: query.message.message_id });
+  } else {
+    await bot.sendMessage(userId, "❌ Payment rejected for: " + pdata.url + ". Contact Admin.");
+    await bot.editMessageText("❌ Rejected - " + pdata.url, { chat_id: query.message.chat.id, message_id: query.message.message_id });
+  }
+  return bot.answerCallbackQuery(query.id);
+  }
 if (data.startsWith("approve_") || data.startsWith("reject_")) {
   try {
     let parts = data.split("_"); let action = parts[0]; let withdrawId = parts[1]; let userId = parts[2];
@@ -427,4 +579,75 @@ setInterval(async () => {
     }
   } catch(e) {}
 }, 60000);
+// ===== HOSTING PART =====
+bot.onText(/\/hosting/i, (msg) => {
+  bot.sendMessage(msg.chat.id, "Welcome to Hosting!\n\nSend your Bot Token from @BotFather");
+});
+
+bot.on('message', async (msg) => {
+  const text = msg.text || "";
+  if (text.includes(":") && text.length > 30) {
+  // Token Check
+try {
+  const check = await fetch(`https://api.telegram.org/bot${text}/getMe`);
+  const result = await check.json();
+
+  if (!result.ok) {
+    return bot.sendMessage(chatId, "Invalid Token! Please send correct Bot Token.");
+  }
+} catch (e) {
+  return bot.sendMessage(chatId, "Token check failed! Please send again.");
+}
+
+bot.sendMessage(chatId, "Token Saved!");
+    bot.sendMessage(msg.chat.id, "✅ Token Saved!\n\nSelect Hosting Plan:", {
+  reply_markup: {
+    inline_keyboard: [
+      [{text: "1 Year - 10 GRAM", callback_data: "hostingPlan_12"}]
+    ]
+  }
+});
+  }
+});
+// ===== HOSTING PAYMENT ADDRESS =====
+bot.on('callback_query', (query) => {
+  if (query.data === 'hostingPlan_12') {
+    bot.sendMessage(query.message.chat.id, "💰 Hosting - 1 Year Plan\n\nAmount: 10 GRAM\n\nSend payment to this address:\n`UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V`\n\nAfter payment, send your Transaction Hash here.");, { reply_markup: { inline_keyboard: [[{ text: "Pay 10 TON", url: "ton://transfer/UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V?amount=10000000000" }]] } }
+  }
+});
+// ===== HOSTING APPROVE SYSTEM =====
+let hostingPaymentWaiting = {};
+
+bot.on('message', async (msg) => {
+  const text = msg.text || "";
+  // Hash anuppinadhu nu check pannu - periya text, token illa
+  if (text.length > 20 && !text.includes(":") && !text.startsWith("/")) {
+    hostingPaymentWaiting[msg.from.id] = { hash: text, userId: msg.from.id };
+    bot.sendMessage(msg.chat.id, "⏳ Payment proof received! Please wait for admin approval.");
+    // Admin ku anuppu
+    bot.sendMessage(ADMIN_ID, "🔔 New Hosting Payment!\n\nUser: " + msg.from.id + "\nHash: " + text, {
+      reply_markup: {
+        inline_keyboard: [
+          [{text: "✅ Approve", callback_data: "approveHosting_" + msg.from.id}],
+          [{text: "❌ Reject", callback_data: "rejectHosting_" + msg.from.id}]
+        ]
+      }
+    });
+  }
+});
+// ===== SUPPORT - 5 QUESTIONS =====
+bot.onText(/\/support/, (msg) => {
+  bot.sendMessage(msg.chat.id, "👋 Select your doubt:", {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "💰 How to Pay?", callback_data: "sup_pay" }],
+        [{ text: "🚀 How to Host My Bot?", callback_data: "sup_host" }],
+        [{ text: "🔧 My Bot is Not Working", callback_data: "sup_down" }],
+        [{ text: "⏰ When My Hosting Expires?", callback_data: "sup_expire" }],
+        [{ text: "📦 What is 1 Year Plan?", callback_data: "sup_plan" }]
+      ]
+    }
+  });
+});
+
 app.listen(process.env.PORT || 10000, () => console.log("Server running"));
