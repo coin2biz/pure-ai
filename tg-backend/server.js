@@ -1,17 +1,6 @@
-const express = require('express');
 const TelegramBot = require('node-telegram-bot-api');
 const mongoose = require('mongoose');
 require('dotenv').config();
-const app = express();
-app.use((req, res, next) => {
-res.header("Access-Control-Allow-Origin", "*");
-res.header("Access-Control-Allow-Headers", "Content-Type");
-res.header("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
-if (req.method === "OPTIONS") return res.sendStatus(200);
-next();
-});
-app.use(express.json());
-app.use(express.static(__dirname));
 const token = process.env.BOT_TOKEN;
 const bot = new TelegramBot(token, { polling: true });
 const ADMIN_ID = "6978164887";
@@ -92,125 +81,7 @@ bot.onText(/\/broadcast ([\s\S]+)/, async (msg) => {
   }
 
   bot.sendMessage(chatId, `Broadcast Done! ✅\nSent: ${sent}\nFailed: ${failed}`);
-});
 
-app.get('/api/total-miners', async (req, res) => {
-  try {
-    let totalMiners = await User.countDocuments();
-    let totalMinedData = await User.aggregate([{ $group: { _id: null, total: { $sum: "$mined" } } }]);
-    let totalMined = totalMinedData.length > 0 ? totalMinedData[0].total : 0;
-    res.json({ totalMiners, totalMined });
-  } catch(e){ res.json({ totalMiners: 0, totalMined: 0 }); }
-});
-
-app.get('/api/top', async (req, res) => {
-  try {
-    let top = await User.find().sort({balance:-1}).limit(10);
-    let list = top.map(u => ({ userId: u.userId, balance: u.balance, mined: u.mined, referrals: u.referrals }));
-    res.json({ top: list });
-  } catch(e){ res.json({ top: [] }); }
-});
-
-app.get('/api/payouts', async (req, res) => {
-  try {
-    const users = await User.find({ "WithdrawalHistory.status": "PAID" }).limit(50);
-    let list = [];
-    users.forEach(u => {
-      (u.WithdrawalHistory || []).forEach(h => {
-        if (h.status === "PAID") list.push({ user: String(u.userId).slice(-4), amount: h.amount, date: h.date, tx: h.tx || "" });
-      });
-    });
-    res.json({ payouts: list.slice(-20).reverse() });
-  } catch(e){ res.json({ payouts: [] }); }
-});
-
-app.get('/api/mine', async (req, res) => {
-try {
-let user = await getUser(req.query.userId); let now = Date.now();
-if (user.lastMine && now - user.lastMine < 14400000) { let left = Math.ceil((14400000 - (now - user.lastMine)) / 3600000); return res.json({ ok: false, msg: "Wait " + left + "h to mine again" }); }
-user.lastMine = now; user.balance += 50; user.mined += 50; await user.save();
-res.json({ ok: true, balance: user.balance });
-} catch(e){ res.json({ ok: false }); }
-});
-app.get('/api/watchad', async (req, res) => {
-  try {
-    let user = await getUser(req.query.userId);
-    user.balance += 10;
-    user.mined += 10;
-    await user.save();
-    res.json({ ok: true, balance: user.balance });
-  } catch(e){ res.json({ ok: false }); }
-});
-app.get('/api/balance', async (req,res)=>{
-  let user = await getUser(req.query.userId);
-  res.json({ ok:true, balance: user.balance });
-});
-
-app.post('/api/add-balance', async (req, res) => {
-try {
-let user = await getUser(req.body.userId);
-let amt = parseInt(req.body.amount) || 0;
-user.balance += amt; user.mined += amt; await user.save();
-res.json({ ok: true, balance: user.balance });
-} catch(e){ res.json({ ok: false, balance: 0 }); }
-});
-
-app.post('/api/save-wallet', async (req, res) => {
-try {
-let user = await getUser(req.body.userId);
-if(req.body.wallet) user.wallet = req.body.wallet;
-await user.save();
-res.json({ ok: true, wallet: user.wallet });
-} catch(e){ res.json({ ok: false }); }
-});
-
-app.get('/api/history', async (req, res) => {
-try {
-let user = await getUser(req.query.userId);
-res.json({ history: user.WithdrawalHistory || [], WithdrawalHistory: user.WithdrawalHistory || [] });
-} catch(e){ res.json({ history: [] }); }
-});
-app.get('/api/latest-payouts', async (req, res) => {
-  try{
-    const all = await User.find({}, 'WithdrawalHistory');
-    let list = [];
-    all.forEach(u => {
-      (u.WithdrawalHistory || []).forEach(h => {
-        if(h.status === 'Paid' || h.status === 'PAID' || h.txHash){
-          list.push(h);
-        }
-      });
-    });
-    list.sort((a,b) => new Date(b.date) - new Date(a.date));
-    res.json(list.slice(0,20));
-  }catch(e){ res.json([]); }
-});
-app.post('/api/withdraw', async (req, res) => {
-try {
-let user = await getUser(req.body.userId);
-let amt = parseInt(req.body.amount) || 0;
-if(req.body.wallet) user.wallet = req.body.wallet;
-if (amt < 10000) return res.json({ ok: false, balance: user.balance, msg: "Min 10000 PURE" });
-if (amt > user.balance) return res.json({ ok: false, balance: user.balance, msg: "Low Balance" });
-let withdrawId = Date.now().toString();
-if (!user.pendingWithdraws) user.pendingWithdraws = [];
-user.pendingWithdraws.push({ id: withdrawId, amount: amt, wallet: user.wallet, status: 'PENDING', date: new Date() });
-if (!user.WithdrawalHistory) user.WithdrawalHistory = [];
-user.WithdrawalHistory.push({ amount: amt, wallet: user.wallet, date: new Date(), status: 'PENDING', txHash: '' });
-await user.save();
-try {
-await bot.sendMessage(ADMIN_ID, `NEW WITHDRAW - APPROVE?\n\nUser ID: ${req.body.userId}\nAmount: ${amt} PURE\nWallet: ${user.wallet || "Not Set"}\nBalance: ${user.balance}\nID: ${withdrawId}`,
-{ reply_markup: { inline_keyboard: [
-[{ text: "APPROVE", callback_data: "approve_" + withdrawId + "_" + req.body.userId }],
-[{ text: "REJECT", callback_data: "reject_" + withdrawId + "_" + req.body.userId }]
-]}});
-} catch(e) { console.log("Admin Notify Error", e.message); }
-res.json({ ok: true, balance: user.balance, msg: "Withdraw Request Sent! Wait for admin approval." });
-} catch(e){ res.json({ ok: false, msg: "Error" }); }
-});
-
-app.post('/api/fix-my-balance', async (req, res) => {
-try { let user = await getUser(req.body.userId); res.json({ ok: true, balance: user.balance }); } catch(e){ res.json({ ok: false, balance: 0 }); }
 });
 console.log("Bot started @pureaitoken");
 app.get('/reward', async (req, res) => {
