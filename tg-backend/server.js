@@ -487,15 +487,16 @@ if (data === "claim_pure") {
   let p = plans[plan];
   uptimerPaymentWaiting[query.from.id] = { url: url, amount: p.amount, days: p.days, planName: p.name };
   uptimerWaitingTxn[query.from.id] = true;
-
-  await bot.sendMessage(query.from.id,
-    "💳 PAYMENT\n\n" +
-    "URL: " + url + "\n" +
-    "Plan: " + p.name + " - " + p.amount + " PURE\n" +
-    "Validity: " + p.days + " Days\n\n" +
-    "Send " + p.amount + " PURE to:\n" +
-    "UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\n" +
-    "After sending, send your TXN Hash here."
+    
+    await bot.sendMessage(query.from.id,
+  "🧾 PAYMENT\n\n" +
+  "URL: " + url + "\n" +
+  "Plan: " + p.name + " - " + p.amount + " TON\n" +
+  "Validity: " + p.days + " Days\n\n" +
+  "Send " + p.amount + " TON to:\n" +
+  "UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\n" +
+  "After sending, send your TXN Hash here."
+, { reply_markup: { inline_keyboard: [[{ text: "Pay 10 TON", url: "ton://transfer/UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V?amount=10000000000" }]] } });
   );
   return bot.answerCallbackQuery(query.id);
   }
