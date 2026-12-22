@@ -487,7 +487,7 @@ bot.sendMessage(chatId, "Token Saved!");
 // ===== HOSTING PAYMENT ADDRESS =====
 bot.on('callback_query', (query) => {
   if (query.data === 'hostingPlan_12') {
-    bot.sendMessage(query.message.chat.id, "💰 Hosting - 1 Year Plan\n\nAmount: 10 TON\n\nSend payment to this address:\n`UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V`\n\nAfter payment, send your Transaction Hash here." ;, { reply_markup: { inline_keyboard: [[{ text: "Pay 10 TON", url: "ton://transfer/UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V?amount=10000000000" }]] } }
+    bot.sendMessage(query.message.chat.id, "💰 Hosting - 1 Year Plan\n\nAmount: 10 TON\n\nSend payment to this address:\n`UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V`\n\nAfter payment, send your Transaction Hash here.", { reply_markup: { inline_keyboard: [[{ text: "Pay 10 TON", url: "ton://transfer/UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V?amount=10000000000" }]] } }
   }
 });
 // ===== HOSTING APPROVE SYSTEM =====
