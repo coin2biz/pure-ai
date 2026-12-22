@@ -273,7 +273,7 @@ bot.sendMessage(chatId, "👋 Welcome to PURE AI Token!\n\nMine, Refer, Earn. We
     ]
   }
 });
-});
+
 bot.onText(/\/buy/, async (msg) => {
   const chatId = msg.chat.id;
   await bot.sendMessage(chatId,
