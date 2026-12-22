@@ -658,6 +658,21 @@ bot.on('callback_query', async (query) => {
     hostingWaiting[uid] = { stage: 'approved' };
     await bot.sendMessage(uid, "✅ Hosting Payment Approved! Your bot hosting started for 1 Year.");
     await bot.sendMessage(query.message.chat.id, "✅ Approved Hosting for " + uid);
+    // === HOSTING REFERRAL: 1 TON + 5000 PURE ===
+try {
+  let buyer = await getUser(uid);
+  if (buyer && buyer.referredBy && String(buyer.referredBy) !== String(uid)) {
+    let referrer = await getUser(buyer.referredBy);
+    if (referrer) {
+      referrer.balance += 5000;
+      referrer.mined += 5000;
+      await referrer.save();
+      await bot.sendMessage(referrer.userId, "🎉 Hosting Referral!\n\nSomeone bought Hosting via your link!\n+5000 PURE added!\n+1 TON will be sent to you soon!");
+      await bot.sendMessage(ADMIN_ID, "⚠️ Pay Hosting Referral:\nPay 1 TON to User ID: " + referrer.userId + "\nWallet: " + (referrer.wallet || "No Wallet") + "\n5000 PURE already added.");
+    }
+  }
+} catch(e) { console.log("Referral Error", e); }
+// === END ===
   } else {
     hostingWaiting[uid] = { stage: 'rejected' };
     await bot.sendMessage(uid, "❌ Hosting Payment Rejected. Contact Admin.");
