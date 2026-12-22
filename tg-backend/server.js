@@ -580,61 +580,92 @@ setInterval(async () => {
   } catch(e) {}
 }, 60000);
 // ===== HOSTING PART =====
+let hostingWaiting = {}; // userId -> { stage: 'token' | 'hash' }
+
 bot.onText(/\/hosting/i, (msg) => {
+  hostingWaiting[msg.from.id] = { stage: 'token' };
   bot.sendMessage(msg.chat.id, "Welcome to Hosting!\n\nSend your Bot Token from @BotFather");
 });
 
+// Token vaangura edam - Hosting la irukavangalukku mattum
 bot.on('message', async (msg) => {
   const text = msg.text || "";
-  if (text.includes(":") && text.length > 30) {
-  // Token Check
-try {
-  const check = await fetch(`https://api.telegram.org/bot${text}/getMe`);
-  const result = await check.json();
+  const userId = msg.from.id;
+  const state = hostingWaiting[userId];
+  if (!state || state.stage !== 'token') return;
+  if (!text.includes(":") || text.length <= 30) return;
 
-  if (!result.ok) {
-    return bot.sendMessage(chatId, "Invalid Token! Please send correct Bot Token.");
+  try {
+    const check = await fetch(`https://api.telegram.org/bot${text}/getMe`);
+    const result = await check.json();
+    if (!result.ok) {
+      return bot.sendMessage(msg.chat.id, "Invalid Token! Please send correct Bot Token.");
+    }
+  } catch (e) {
+    return bot.sendMessage(msg.chat.id, "Token check failed! Please send again.");
   }
-} catch (e) {
-  return bot.sendMessage(chatId, "Token check failed! Please send again.");
-}
 
-bot.sendMessage(chatId, "Token Saved!");
-    bot.sendMessage(msg.chat.id, "✅ Token Saved!\n\nSelect Hosting Plan:", {
-  reply_markup: {
-    inline_keyboard: [
-      [{text: "1 Year - 10 GRAM", callback_data: "hostingPlan_12"}]
-    ]
-  }
+  hostingWaiting[userId] = { stage: 'plan', token: text };
+  bot.sendMessage(msg.chat.id, "✅ Token Saved!\n\nSelect Hosting Plan:", {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "1 Year - 10 TON", callback_data: "hostingPlan_12" }]
+      ]
+    }
+  });
 });
-  }
-});
-// ===== HOSTING PAYMENT ADDRESS =====
-bot.on('callback_query', (query) => {
-  if (query.data === 'hostingPlan_12') {
-    bot.sendMessage(query.message.chat.id, "💰 Hosting - 1 Year Plan\n\nAmount: 10 GRAM\n\nSend payment to this address:\n`UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V`\n\nAfter payment, send your Transaction Hash here.");, { reply_markup: { inline_keyboard: [[{ text: "Pay 10 TON", url: "ton://transfer/UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V?amount=10000000000" }]] } }
-  }
-});
-// ===== HOSTING APPROVE SYSTEM =====
-let hostingPaymentWaiting = {};
 
+// Hosting Plan click - Payment Address
+bot.on('callback_query', async (query) => {
+  if (query.data !== 'hostingPlan_12') return;
+  const userId = query.from.id;
+  hostingWaiting[userId] = { stage: 'hash', token: (hostingWaiting[userId] || {}).token };
+  await bot.sendMessage(query.message.chat.id, "💰 Hosting - 1 Year Plan\n\nAmount: 10 TON\n\nSend payment to this address:\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nAfter payment, send your Transaction Hash here.", {
+    reply_markup: {
+      inline_keyboard: [[{ text: "Pay 10 TON", url: "ton://transfer/UQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V?amount=10000000000" }]]
+    }
+  });
+  await bot.answerCallbackQuery(query.id);
+});
+
+// Hash vaangura edam - Hosting la Hash wait pannavangalukku mattum
 bot.on('message', async (msg) => {
   const text = msg.text || "";
-  // Hash anuppinadhu nu check pannu - periya text, token illa
-  if (text.length > 20 && !text.includes(":") && !text.startsWith("/")) {
-    hostingPaymentWaiting[msg.from.id] = { hash: text, userId: msg.from.id };
-    bot.sendMessage(msg.chat.id, "⏳ Payment proof received! Please wait for admin approval.");
-    // Admin ku anuppu
-    bot.sendMessage(ADMIN_ID, "🔔 New Hosting Payment!\n\nUser: " + msg.from.id + "\nHash: " + text, {
-      reply_markup: {
-        inline_keyboard: [
-          [{text: "✅ Approve", callback_data: "approveHosting_" + msg.from.id}],
-          [{text: "❌ Reject", callback_data: "rejectHosting_" + msg.from.id}]
-        ]
-      }
-    });
-  }
+  const userId = msg.from.id;
+  const state = hostingWaiting[userId];
+  if (!state || state.stage !== 'hash') return;
+  if (text.length <= 20 || text.includes(":") || text.startsWith("/")) return;
+
+  hostingWaiting[userId] = { stage: 'done', hash: text, token: state.token };
+  bot.sendMessage(msg.chat.id, "⏳ Payment proof received! Please wait for admin approval.");
+  bot.sendMessage(ADMIN_ID, "🔔 New Hosting Payment!\n\nUser: " + userId + "\nHash: " + text, {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "✅ Approve", callback_data: "approveHosting_" + userId }],
+        [{ text: "❌ Reject", callback_data: "rejectHosting_" + userId }]
+      ]
+    }
+  });
 });
+
+// Approve / Reject - Hosting
+bot.on('callback_query', async (query) => {
+  const data = query.data || "";
+  if (!data.startsWith("approveHosting_") && !data.startsWith("rejectHosting_")) return;
+  const uid = data.split("_")[1];
+  const isApprove = data.startsWith("approveHosting_");
+  if (isApprove) {
+    hostingWaiting[uid] = { stage: 'approved' };
+    await bot.sendMessage(uid, "✅ Hosting Payment Approved! Your bot hosting started for 1 Year.");
+    await bot.sendMessage(query.message.chat.id, "✅ Approved Hosting for " + uid);
+  } else {
+    hostingWaiting[uid] = { stage: 'rejected' };
+    await bot.sendMessage(uid, "❌ Hosting Payment Rejected. Contact Admin.");
+    await bot.sendMessage(query.message.chat.id, "❌ Rejected Hosting for " + uid);
+  }
+  await bot.answerCallbackQuery(query.id);
+});
+
 // ===== SUPPORT - 5 QUESTIONS =====
 bot.onText(/\/support/, (msg) => {
   bot.sendMessage(msg.chat.id, "👋 Select your doubt:", {
