@@ -609,7 +609,7 @@ bot.sendMessage(chatId, "Token Saved!");
     bot.sendMessage(msg.chat.id, "✅ Token Saved!\n\nSelect Hosting Plan:", {
   reply_markup: {
     inline_keyboard: [
-      [{text: "1 Year - 500000 PURE", callback_data: "hostingPlan_12"}]
+      [{text: "1 Year - 10 GRAM", callback_data: "hostingPlan_12"}]
     ]
   }
 });
