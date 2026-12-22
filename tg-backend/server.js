@@ -484,10 +484,7 @@ if (data === "claim_pure") {
   if (!url) return bot.answerCallbackQuery(query.id, { text: "URL not found, send URL again" });
 
   let plans = {
-    "1": { amount: 50000, days: 30, name: "1 Month" },
-    "3": { amount: 100000, days: 90, name: "3 Month" },
-    "6": { amount: 200000, days: 180, name: "6 Month" },
-    "12": { amount: 500000, days: 365, name: "1 Year" }
+    "12": { amount: 10, days: 365, name: "1 Year" }
   };
 
   let p = plans[plan];
