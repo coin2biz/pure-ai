@@ -587,7 +587,7 @@ setInterval(async () => {
 }, 60000);
 // ===== HOSTING PART =====
 bot.onText(/\/hosting/i, (msg) => {
-  bot.sendMessage(msg.chat.id, "Welcome to Hosting!\n\nSend your Bot Token");
+  bot.sendMessage(msg.chat.id, "Welcome to Hosting!\n\nSend your Bot Token from @BotFather");
 });
 
 bot.on('message', async (msg) => {
