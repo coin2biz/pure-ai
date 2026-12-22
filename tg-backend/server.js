@@ -404,7 +404,7 @@ if (uptimerWaiting[msg.chat.id]) {
   return bot.sendMessage(msg.chat.id, "💳 Choose Your Plan for: " + url, {
     reply_markup: {
       inline_keyboard: [
-        [{ text: "1 Year - 10 GRAM", callback_data: "uptimerPlan_12" }]
+        [{ text: "1 Year - 10 TON", callback_data: "uptimerPlan_12" }]
       ]
     }
   });
