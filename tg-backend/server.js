@@ -451,7 +451,7 @@ if (data === 'menu_referral') { await bot.sendMessage(query.message.chat.id, "�
 if (data === 'menu_staking') { await bot.sendMessage(query.message.chat.id, "📊 Staking: Send /staking to view staking!"); return; }
 if (data === 'menu_top') { await bot.sendMessage(query.message.chat.id, "🏆 Top: Send /top to view leaderboard!"); return; }
 if (data === 'menu_stats') { await bot.sendMessage(query.message.chat.id, "📈 Stats: Send /stats to view stats!"); return; }
-if (data === "sup_pay") { await bot.sendMessage(query.message.chat.id, "💰 How to Pay?\n\nPay 500000 PURE to:\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nAfter payment, send your Transaction Hash here."); await bot.answerCallbackQuery(query.id); return; }
+if (data === "sup_pay") { await bot.sendMessage(query.message.chat.id, "💰 How to Pay?\n\nPay 10 TOM to:\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nAfter payment, send your Transaction Hash here."); await bot.answerCallbackQuery(query.id); return; }
 if (data === "sup_host") { await bot.sendMessage(query.message.chat.id, "🚀 How to Host My Bot?\n\n1. Send /hosting\n2. Send your Bot Token from @BotFather\n3. Select 1 Year Plan\n4. Pay and send Hash"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "sup_down") { await bot.sendMessage(query.message.chat.id, "🔧 My Bot is Not Working\n\n1. Token correct-a?\n2. Payment approved-a?\n3. Wait 2 mins and try /hosting again"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "sup_expire") { await bot.sendMessage(query.message.chat.id, "⏰ When My Hosting Expires?\n\nYour hosting is valid for 1 Year from payment date.\nSend /mybots to check expiry date."); await bot.answerCallbackQuery(query.id); return; }
