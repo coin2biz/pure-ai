@@ -284,7 +284,6 @@ bot.on("message", async (msg) => {
 
     return bot.sendMessage(msg.chat.id, "⏳ TXN submitted to admin approval. Wait for approval.");
   }
-});
 
 let user = await getUser(msg.from.id); if(!user.stakingState) return;
 if(user.stakingState=="awaiting_amount"){
