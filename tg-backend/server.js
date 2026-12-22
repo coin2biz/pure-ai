@@ -428,7 +428,7 @@ for (let i = 0; i < list.length; i++) { let h = list[i]; txt += (i + 1) + ". Amo
 bot.sendMessage(msg.chat.id, txt);
 });
 bot.on('polling_error', (e) => console.log(e));
-app.get('/', (req, res) => res.send('PURE AI Bot Running - Permanent DB!'));
+
 // --- PURE REMINDER - No install needed ---
 let remindedUsers = new Set();
 
