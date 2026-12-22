@@ -269,7 +269,7 @@ bot.sendMessage(chatId, "👋 Welcome to PURE AI Token!\n\nMine, Refer, Earn. We
       [{ text: "🚀 Hosting", callback_data: "menu_hosting" }, { text: "💬 Support", callback_data: "menu_support" }],
       [{ text: "💰 Wallet", callback_data: "menu_wallet" }, { text: "🎁 Referral", callback_data: "menu_referral" }],
       [{ text: "📊 Staking", callback_data: "menu_staking" }, { text: "🏆 Top", callback_data: "menu_top" }],
-      [{ text: "📈 Stats", callback_data: "menu_stats" }]
+      [{ text: "📈 Stats", callback_data: "menu_stats" }, { text: "📢 Broadcast - 10 TON", callback_data: "menu_broadcast" }]
     ]
   }
 });
