@@ -287,6 +287,20 @@ bot.onText(/\/buy/, async (msg) => {
     }
   );
 });
+let uptimerMonitors = {};
+async function startMonitoring(userId, url) {
+  if (uptimerMonitors[userId]?.intervalId) clearInterval(uptimerMonitors[userId].intervalId);
+  let check = async () => {
+    try {
+      let res = await fetch(url);
+      if (res.status >= 500) await bot.sendMessage(userId, "⚠️ DOWN: " + url);
+    } catch (e) {
+      await bot.sendMessage(userId, "⚠️ DOWN: " + url);
+    }
+  };
+  check();
+  uptimerMonitors[userId] = { url, intervalId: setInterval(check, 5 * 60 * 1000) };
+}
 bot.onText(/\/uptimer/, (msg) => {
   const chatId = msg.chat.id;
   bot.sendMessage(chatId, 'Choose Type:', {
