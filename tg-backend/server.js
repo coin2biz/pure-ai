@@ -567,7 +567,7 @@ setInterval(async () => {
       if (remindedUsers.has(u.userId)) continue;
 
       try {
-        await bot.sendMessage(u.userId, "🔔 PURE Mining Reminder!\n\nYour mining is complete! Claim your PURE Coins and mine again! ⛏️", {
+        await bot.sendMessage(u.userId, "🔔 PURE Mining Reminder!\n\nYour mining is complete! Claim your PURE Coins and mine again! ⛏️\n\n🔥 Hosting Referral: 1 TON + 5000 PURE per Hosting!\nShare your Link & Earn!", {
           reply_markup: {
             inline_keyboard: [
               [{ text: "⛏️ Claim PURE Coins Now", callback_data: "claim_pure" }]
