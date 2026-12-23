@@ -377,7 +377,7 @@ if (uptimerWaitingTxn[msg.chat.id]) {
     "🔔 UPTIMER PAYMENT APPROVAL\n\n" +
     "User ID: " + msg.chat.id + "\n" +
     "URL: " + data.url + "\n" +
-    "Plan: " + data.planName + " - " + data.amount + " PURE\n" +
+    "Plan: " + data.planName + " - " + data.amount + " TON\n" +
     "Validity: " + data.days + " Days\n" +
     "TXN: " + txn,
     {
