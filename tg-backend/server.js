@@ -521,6 +521,7 @@ if (data === "claim_pure") {
   delete uptimerPaymentWaiting[userId];
 
   if (isApprove) {
+    startMonitoring(userId, pdata.url);
     await bot.sendMessage(userId, "✅ Approved. Monitoring started for: " + pdata.url + "\nPlan: " + pdata.planName + "\nValidity: " + pdata.days + " Days");
     await bot.editMessageText("✅ Approved - " + pdata.url, { chat_id: query.message.chat.id, message_id: query.message.message_id });
   } else {
