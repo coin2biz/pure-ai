@@ -33,6 +33,7 @@ bot.onText(/\/admin/, async (msg) => {
   const walletUsers = await User.countDocuments({ wallet: { $ne: "" } });
   bot.sendMessage(msg.chat.id, `ADMIN PANEL\nTotal Users: ${totalUsers}\nWallet Ready: ${walletUsers}\n\n/export - Get wallets CSV`);
 });
+bot.onText(/\/presale$/, async (msg) => { if (String(msg.from.id) !== String(ADMIN_ID)) return; const list = await User.find({ presaleStatus: { $exists: true, $ne: null } }); let total = 0; let text = `📋 Presale Applications: ${list.length}\n\n`; list.forEach((u, i) => { total += u.presaleAmount || 0; text += `${i + 1}. ${u.username || u.telegramId} - ${u.presaleAmount} USDT - ${u.presaleStatus}\n`; }); text += `\n💰 Total: ${total} USDT`; await bot.sendMessage(msg.chat.id, text); });
 bot.onText(/\/give (.+)/, async (msg, match) => {
   if (String(msg.from.id) !== String(ADMIN_ID)) return;
   let parts = match[1].split(" ");
