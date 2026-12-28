@@ -36,7 +36,7 @@ bot.onText(/\/admin/, async (msg) => {
 
 bot.onText(/\/presale$/, async (msg) => {
   if (String(msg.from.id) !== String(ADMIN_ID)) return;
-  const list = await User.find({ presaleStatus: { $ne: null } });
+  const list = await User.find({ presaleAmount: { $gt: 0 } });
   let text = "📋 Total: " + list.length + "\n\n";
   list.forEach((u, i) => {
     text += (i + 1) + ". " + (u.username || u.telegramId) + " - " + u.presaleAmount + " USDT - " + u.presaleStatus + "\n";
