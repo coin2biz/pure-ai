@@ -239,7 +239,11 @@ WithdrawalHistory: { type: Array, default: [] },
 pendingWithdraws: { type: Array, default: [] },
 pendingWithdraw: { type: Number, default: 0 },
 pendingFee: { type: Number, default: 0 },
-pendingUserGets: { type: Number, default: 0 }
+pendingUserGets: { type: Number, default: 0 },
+presaleAmount: { type: Number, default: 0 },
+presalePure: { type: Number, default: 0 },
+presaleTxn: { type: String, default: "" },
+presaleStatus: { type: String, default: "" }
 });
 const User = mongoose.model('User', UserSchema);
 const uptimerPaymentWaiting = {};
