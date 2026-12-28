@@ -468,6 +468,19 @@ if (data === 'menu_stats') { await bot.sendMessage(query.message.chat.id, "📈 
 if (data === 'menu_upgrade') { await bot.sendMessage(query.message.chat.id, "🚀 Upgrade\n\n2 TON = 2,000 PURE\n5 TON = 5,000 PURE", { reply_markup: { inline_keyboard: [[{ text: "2 TON", callback_data: "upgrade_2" }, { text: "5 TON", callback_data: "upgrade_5" }]] } }); return; }
 if (data === 'upgrade_2') { await bot.sendMessage(query.message.chat.id, "2 TON pay pannunga:\n\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nPay pannitu I Paid thodunga.", { reply_markup: { inline_keyboard: [[{ text: "✅ I Paid", callback_data: "upgrade_paid_2" }]] } }); return; }
 if (data === 'upgrade_5') { await bot.sendMessage(query.message.chat.id, "5 TON pay pannunga:\n\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nPay pannitu I Paid thodunga.", { reply_markup: { inline_keyboard: [[{ text: "✅ I Paid", callback_data: "upgrade_paid_5" }]] } }); return; }
+if (data === 'upgrade_paid_2' || data === 'upgrade_paid_5') {
+  const ton = data === 'upgrade_paid_2' ? 2 : 5;
+  const pure = data === 'upgrade_paid_2' ? 2000 : 5000;
+  await bot.sendMessage(ADMIN_ID, "🔔 UPGRADE PAYMENT APPROVAL\n\nUser ID: " + query.from.id + "\nPlan: " + ton + " TON = " + pure + " PURE", {
+    reply_markup: { inline_keyboard: [
+      [{ text: "✅ Approve", callback_data: "approveUpgrade_" + ton + "_" + query.from.id }],
+      [{ text: "❌ Reject", callback_data: "rejectUpgrade_" + query.from.id }],
+      [{ text: "📞 Contact User", url: "tg://user?id=" + query.from.id }]
+    ] }
+  });
+  await bot.sendMessage(query.message.chat.id, "⏳ Submitted to admin approval. Wait for approval.");
+  return;
+}
 if (data === "sup_pay") { await bot.sendMessage(query.message.chat.id, "💰 How to Pay?\n\nPay 10 TON to:\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nAfter payment, send your Transaction Hash here."); await bot.answerCallbackQuery(query.id); return; }
 if (data === "sup_host") { await bot.sendMessage(query.message.chat.id, "🚀 How to Host My Bot?\n\n1. Send /hosting\n2. Send your Bot Token from @BotFather\n3. Select 1 Year Plan\n4. Pay and send Hash"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "sup_down") { await bot.sendMessage(query.message.chat.id, "🔧 My Bot is Not Working\n\n1. Token correct-a?\n2. Payment approved-a?\n3. Wait 2 mins and try /hosting again"); await bot.answerCallbackQuery(query.id); return; }
