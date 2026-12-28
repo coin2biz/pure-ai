@@ -456,6 +456,7 @@ bot.sendMessage(msg.chat.id, "Confirm Your Withdrawal\n\nWallet - " + u.wallet +
 bot.on("callback_query", async (query) => {
 let msg = query.message; let data = query.data || "";
 if (data === 'menu_presale') { await bot.sendMessage(query.message.chat.id, "🔥 ICO Presale\n\n💰 Price: 1 PURE = 0.01 USDT\n🎯 Target: 25,000 USDT\n\nExample: 100 USDT = 10,000 PURE", { reply_markup: { inline_keyboard: [[{ text: "🔥 Join Presale", callback_data: "presale_join" }], [{ text: "📊 My Allocation", callback_data: "presale_allocation" }]] } }); return; }
+if (data === 'presale_join') { if (!global.presaleState) global.presaleState = {}; global.presaleState[query.from.id] = { step: 'amount' }; await bot.sendMessage(query.message.chat.id, "💰 Enter amount in USDT\n\nExample: 100"); return; }
 if (data === 'menu_mine') { await bot.sendMessage(query.message.chat.id, "⛏️ Mining: Send /mine to start mining!"); return; }
 if (data === 'menu_daily') { await bot.sendMessage(query.message.chat.id, "🎁 Daily Reward: Send /daily to claim!"); return; }
 if (data === 'menu_buy') { await bot.sendMessage(query.message.chat.id, "🛒 Buy: Send /buy to buy!"); return; }
