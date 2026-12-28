@@ -647,6 +647,7 @@ bot.on('message', async (msg) => {
   global.presaleTxns[text] = userId;
   if (!global.presaleApps) global.presaleApps = {};
   global.presaleApps[userId] = { amount: s.amount, pure: s.pure, txn: text, status: 'Under Review' };
+  const pu = await getUser(userId); pu.presaleAmount = s.amount; pu.presalePure = s.pure; pu.presaleTxn = text; pu.presaleStatus = 'Under Review'; await pu.save();
   delete global.presaleState[userId];
   await bot.sendMessage(msg.chat.id, `✅ Application Received\n\n💰 Amount: ${s.amount} USDT\n🪙 Allocation: ${s.pure.toLocaleString()} PURE\n📊 Status: Under Review`);
   await bot.sendMessage(ADMIN_ID, `🔔 PRESALE PAYMENT\n\nUser ID: ${userId}\nAmount: ${s.amount} USDT\nPURE: ${s.pure.toLocaleString()}\nTXN: ${text}`, { reply_markup: { inline_keyboard: [[{ text: "✅ Approve", callback_data: "approvePresale_" + userId }], [{ text: "❌ Reject", callback_data: "rejectPresale_" + userId }], [{ text: "📞 Contact User", url: "tg://user?id=" + userId }]] } });
