@@ -458,6 +458,7 @@ let u = await getUser(msg.from.id); if (!u.wallet) { return bot.sendMessage(msg.
 let withdrawAmount = 10000; let feeTon = "0.1 TON";
 bot.sendMessage(msg.chat.id, "Confirm Your Withdrawal\n\nWallet - " + u.wallet + "\nAmount - " + withdrawAmount + " PURE\nFee - " + feeTon + "\nYou will get - " + withdrawAmount + " PURE\n\nWallet is correct. Pay 0.1 TON fee to admin wallet.\nAdmin Wallet - UQAEDooFclpORMBH4KHniCJq1O46wEyJ1hGzudZjXpR4P6Bg \n\nAfter payment, send screenshot to admin.", { reply_markup: { inline_keyboard: [[{ text: "Confirm Withdraw", callback_data: "confirm_withdraw" }],[{ text: "Change Wallet", callback_data: "change_wallet" }]] } })
 })
+bot.on('callback_query', async (q) => { const d = q.data || ""; if (d.startsWith('approvePresale_') || d.startsWith('rejectPresale_')) { const uid = d.split('_')[1]; const u = await getUser(uid); u.presaleStatus = d.startsWith('approve') ? 'Approved' : 'Rejected'; await u.save(); } });
 bot.on("callback_query", async (query) => {
 let msg = query.message; let data = query.data || "";
 if (data === 'menu_presale') { await bot.sendMessage(query.message.chat.id, "🔥 ICO Presale\n\n💰 Price: 1 PURE = 0.01 USDT\n🎯 Target: 25,000 USDT\n\nExample: 100 USDT = 10,000 PURE", { reply_markup: { inline_keyboard: [[{ text: "🔥 Join Presale", callback_data: "presale_join" }], [{ text: "📊 My Allocation", callback_data: "presale_allocation" }]] } }); return; }
