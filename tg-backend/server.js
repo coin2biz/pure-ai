@@ -466,8 +466,8 @@ if (data === 'menu_staking') { await bot.sendMessage(query.message.chat.id, "�
 if (data === 'menu_top') { await bot.sendMessage(query.message.chat.id, "🏆 Top: Send /top to view leaderboard!"); return; }
 if (data === 'menu_stats') { await bot.sendMessage(query.message.chat.id, "📈 Stats: Send /stats to view stats!"); return; }
 if (data === 'menu_upgrade') { await bot.sendMessage(query.message.chat.id, "🚀 Upgrade\n\n2 TON = 2,000 PURE\n5 TON = 5,000 PURE", { reply_markup: { inline_keyboard: [[{ text: "2 TON", callback_data: "upgrade_2" }, { text: "5 TON", callback_data: "upgrade_5" }]] } }); return; }
-if (data === 'upgrade_2') { await bot.sendMessage(query.message.chat.id, "2 TON pay pannunga:\n\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nPay pannitu I Paid thodunga.", { reply_markup: { inline_keyboard: [[{ text: "✅ I Paid", callback_data: "upgrade_paid_2" }]] } }); return; }
-if (data === 'upgrade_5') { await bot.sendMessage(query.message.chat.id, "5 TON pay pannunga:\n\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nPay pannitu I Paid thodunga.", { reply_markup: { inline_keyboard: [[{ text: "✅ I Paid", callback_data: "upgrade_paid_5" }]] } }); return; }
+if (data === 'upgrade_2') { await bot.sendMessage(query.message.chat.id, "Pay 2 TON to this wallet:\n\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nAfter payment, tap I Paid.", { reply_markup: { inline_keyboard: [[{ text: "✅ I Paid", callback_data: "upgrade_paid_2" }]] } }); return; }
+if (data === 'upgrade_5') { await bot.sendMessage(query.message.chat.id, "Pay 5 TON to this wallet:\n\nUQCiaxkBjc3BYLxcw4Zf63CmEx0SI7jfA8bkS29dSrvhig0V\n\nAfter payment, tap I Paid.", { reply_markup: { inline_keyboard: [[{ text: "✅ I Paid", callback_data: "upgrade_paid_5" }]] } }); return; }
 if (data === 'upgrade_paid_2' || data === 'upgrade_paid_5') {
   const ton = data === 'upgrade_paid_2' ? 2 : 5;
   const pure = data === 'upgrade_paid_2' ? 2000 : 5000;
