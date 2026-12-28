@@ -621,6 +621,12 @@ bot.onText(/\/hosting/i, (msg) => {
   bot.sendMessage(msg.chat.id, "Welcome to Hosting!\n\nSend your Bot Token from @BotFather");
 });
 
+bot.on('message', async (msg) => {
+  const text = msg.text || "";
+  const userId = msg.from.id;
+  if (global.presaleState && global.presaleState[userId] && global.presaleState[userId].step === 'amount') { const amount = parseFloat(text); if (!amount || amount <= 0) { await bot.sendMessage(msg.chat.id, "❌ Correct amount type pannunga. Example: 100"); return; } const pure = amount * 100; global.presaleState[userId] = { step: 'confirm', amount, pure }; await bot.sendMessage(msg.chat.id, `💰 ${amount} USDT\n🪙 You get: ${pure.toLocaleString()} PURE`, { reply_markup: { inline_keyboard: [[{ text: "✅ Confirm", callback_data: "presale_confirm" }]] } }); return; }
+});
+
 // Token vaangura edam - Hosting la irukavangalukku mattum
 bot.on('message', async (msg) => {
   const text = msg.text || "";
