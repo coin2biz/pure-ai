@@ -381,6 +381,7 @@ user.balance -= amount; user.stakes.push({amount, reward, total, days, start: Da
 bot.sendMessage(chatId, `STAKED!\nAmount: ${amount}\nLock: ${days}D\nReward: ${reward} (${rates[days]*100}%)\nReturn: ${total}\n\n/staking`, {parse_mode:"Markdown"});
 }
 bot.on("message", async (msg) => {
+if (global.presaleState && global.presaleState[msg.from.id]) return;
 if(!msg.text || msg.text.startsWith("/")) return;
 if (uptimerWaitingTxn[msg.chat.id]) {
   const txn = msg.text.trim();
