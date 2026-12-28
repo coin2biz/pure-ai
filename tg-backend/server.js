@@ -628,6 +628,22 @@ bot.on('message', async (msg) => {
   if (global.presaleState && global.presaleState[userId] && global.presaleState[userId].step === 'amount') { const amount = parseFloat(text); if (!amount || amount <= 0) { await bot.sendMessage(msg.chat.id, "❌ Correct amount type pannunga. Example: 100"); return; } const pure = amount * 100; global.presaleState[userId] = { step: 'confirm', amount, pure }; await bot.sendMessage(msg.chat.id, `💰 ${amount} USDT\n🪙 You get: ${pure.toLocaleString()} PURE`, { reply_markup: { inline_keyboard: [[{ text: "✅ Confirm", callback_data: "presale_confirm" }]] } }); return; }
 });
 
+bot.on('message', async (msg) => {
+  const text = (msg.text || "").trim();
+  const userId = msg.from.id;
+  const s = global.presaleState && global.presaleState[userId];
+  if (!s || s.step !== 'txn') return;
+  if (text.length < 20) { await bot.sendMessage(msg.chat.id, "❌ Please paste a valid TXN ID."); return; }
+  if (!global.presaleTxns) global.presaleTxns = {};
+  if (global.presaleTxns[text]) { await bot.sendMessage(msg.chat.id, "❌ This TXN ID is already submitted."); return; }
+  global.presaleTxns[text] = userId;
+  if (!global.presaleApps) global.presaleApps = {};
+  global.presaleApps[userId] = { amount: s.amount, pure: s.pure, txn: text, status: 'Under Review' };
+  delete global.presaleState[userId];
+  await bot.sendMessage(msg.chat.id, `✅ Application Received\n\n💰 Amount: ${s.amount} USDT\n🪙 Allocation: ${s.pure.toLocaleString()} PURE\n📊 Status: Under Review`);
+  await bot.sendMessage(ADMIN_ID, `🔔 PRESALE PAYMENT\n\nUser ID: ${userId}\nAmount: ${s.amount} USDT\nPURE: ${s.pure.toLocaleString()}\nTXN: ${text}`, { reply_markup: { inline_keyboard: [[{ text: "✅ Approve", callback_data: "approvePresale_" + userId }], [{ text: "❌ Reject", callback_data: "rejectPresale_" + userId }], [{ text: "📞 Contact User", url: "tg://user?id=" + userId }]] } });
+});
+
 // Token vaangura edam - Hosting la irukavangalukku mattum
 bot.on('message', async (msg) => {
   const text = msg.text || "";
