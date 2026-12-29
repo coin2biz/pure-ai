@@ -625,7 +625,8 @@ setInterval(async () => {
             reply_markup: {
               inline_keyboard: [
                 [{ text: "⛏️ Claim PURE Coins Now", callback_data: "claim_pure", style: "success" }],
-                [{ text: "🔥 ICO Presale - Own Chain", callback_data: "menu_presale", style: "primary" }]
+                [{ text: "🔥 ICO Presale - Own Chain", callback_data: "menu_presale", style: "primary" }],
+                [{ text: "🔄 Exchange Offer - Coming Soon", callback_data: "menu_exchange", style: "primary" }]
               ]
             }
           });
