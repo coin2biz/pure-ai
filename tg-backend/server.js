@@ -622,12 +622,13 @@ setInterval(async () => {
 
       try {
         await bot.sendMessage(u.userId, "🔔 PURE Mining Reminder!\n\nYour mining is complete! Claim your PURE Coins and mine again! ⛏️\n\n🔥 Hosting Referral: 1 TON + 5000 PURE per Hosting!\nShare your Link & Earn!\n\n🚀 ICO Presale Live - Own Chain\n💰 Join & Earn Lifetime Revenue!\n💵 Start Price: $0.01\n🚀 Launch Price: $0.05\n✅ Minimum Investment: $10\n🌐 All EVM Wallets Supported - PURE", {
-          reply_markup: {
-            inline_keyboard: [
-              [{ text: "⛏️ Claim PURE Coins Now", callback_data: "claim_pure" }]
-            ]
-          }
-        });
+            reply_markup: {
+              inline_keyboard: [
+                [{ text: "⛏️ Claim PURE Coins Now", callback_data: "claim_pure", style: "success" }],
+                [{ text: "🔥 ICO Presale - Own Chain", callback_data: "menu_presale", style: "primary" }]
+              ]
+            }
+          });
         remindedUsers.set(u.userId, u.lastMine);
       } catch(e) {}
     }
