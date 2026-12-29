@@ -513,7 +513,7 @@ if (data === "sup_plan") { await bot.sendMessage(query.message.chat.id, "📦 Wh
 if (data === "pre_join") { await bot.sendMessage(query.message.chat.id, "🔥 How to Join Presale?\n\n1. Open Presale\n2. Enter amount start min $10\n3. Confirm transaction\n\n✅ Your PURE will be reserved!"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "pre_min") { await bot.sendMessage(query.message.chat.id, "💰 Minimum Amount?\n\nCheck the Presale page for the minimum amount."); await bot.answerCallbackQuery(query.id); return; }
 if (data === "pre_price") { await bot.sendMessage(query.message.chat.id, "📈 Presale Price?\n\n1 PURE = 0.01 USDT\n🚀 Launch Price: 1 PURE = 0.05 USDT"); await bot.answerCallbackQuery(query.id); return; }
-if (data === "pre_network") { await bot.sendMessage(query.message.chat.id, "🌐 PURE Network\n\nAdd PURE Network to your EVM Wallet from the Presale page."); await bot.answerCallbackQuery(query.id); return; }
+if (data === "pre_network") { await bot.sendMessage(query.message.chat.id, "📢 Announcement Soon\n\n🌐 PURE Network - Add to EVM Wallet?\n\nChain ID: Announcement Soon\nRPC URL: Announcement Soon\nSymbol: PURE\nExplorer URL: Announcement Soon"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "pre_exchange") { await bot.sendMessage(query.message.chat.id, "🔄 Claimed PURE Exchange?\n\nExchange details will be announced soon."); await bot.answerCallbackQuery(query.id); return; }
 if (data === "claim_pure") {
   let user = await getUser(query.from.id);
