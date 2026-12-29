@@ -766,12 +766,12 @@ bot.onText(/\/support/, (msg) => {
   bot.sendMessage(msg.chat.id, "👋 Select your doubt:", {
     reply_markup: {
       inline_keyboard: [
-        [{ text: "💰 How to Pay?", callback_data: "sup_pay" }],
-        [{ text: "🚀 How to Host My Bot?", callback_data: "sup_host" }],
-        [{ text: "🔧 My Bot is Not Working", callback_data: "sup_down" }],
-        [{ text: "⏰ When My Hosting Expires?", callback_data: "sup_expire" }],
-        [{ text: "📦 What is 1 Year Plan?", callback_data: "sup_plan" }]
-      ]
+        [{ text: "💳 How to Pay?", callback_data: "sup_pay", style: "success" }, { text: "🔥 How to Join Presale?", callback_data: "pre_join", style: "primary" }],
+        [{ text: "⏳ My Payment Pending?", callback_data: "sup_pending", style: "success" }, { text: "💰 Minimum Amount?", callback_data: "pre_min", style: "primary" }],
+        [{ text: "🖥 Server / Hosting Doubt?", callback_data: "sup_hosting", style: "success" }, { text: "📈 Presale Price?", callback_data: "pre_price", style: "primary" }],
+        [{ text: "📞 Contact Support", callback_data: "sup_contact", style: "success" }, { text: "🌐 PURE Network - Add to EVM Wallet?", callback_data: "pre_network", style: "primary" }],
+        [{ text: "❓ Other Doubt?", callback_data: "sup_other", style: "success" }, { text: "🔄 Claimed PURE Exchange?", callback_data: "pre_exchange", style: "primary" }]
+     ]
     }
   });
 });
