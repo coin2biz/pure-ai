@@ -514,7 +514,7 @@ if (data === "pre_join") { await bot.sendMessage(query.message.chat.id, "🔥 Ho
 if (data === "pre_min") { await bot.sendMessage(query.message.chat.id, "💰 Minimum Amount?\n\nCheck the Presale page for the minimum amount."); await bot.answerCallbackQuery(query.id); return; }
 if (data === "pre_price") { await bot.sendMessage(query.message.chat.id, "📈 Presale Price?\n\n1 PURE = 0.01 USDT\n🚀 Launch Price: 1 PURE = 0.05 USDT"); await bot.answerCallbackQuery(query.id); return; }
 if (data === "pre_network") { await bot.sendMessage(query.message.chat.id, "📢 Announcement Soon\n\n🌐 PURE Network - Add to EVM Wallet?\n\nChain ID: Announcement Soon\nRPC URL: Announcement Soon\nSymbol: PURE\nExplorer URL: Announcement Soon"); await bot.answerCallbackQuery(query.id); return; }
-if (data === "pre_exchange") { await bot.sendMessage(query.message.chat.id, "🔄 Claimed PURE Exchange?\n\nExchange details will be announced soon."); await bot.answerCallbackQuery(query.id); return; }
+if (data === "pre_exchange") { await bot.sendMessage(query.message.chat.id, "🔄 Claimed PURE Exchange?\n\n100% Exchange Offer\nOld PURE ➔ Native PURE\n\n🔄 DEX: Trade Native PURE - Coming Soon\n🚀 Launchpad: Launch New Coins - Coming Soon\n\nExchange details will be announced soon."); await bot.answerCallbackQuery(query.id); return; }
 if (data === "claim_pure") {
   let user = await getUser(query.from.id);
   let now = Date.now();
