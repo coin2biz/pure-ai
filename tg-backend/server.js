@@ -278,7 +278,7 @@ try { bot.sendMessage(referredBy, "New referral! +50 PURE"); } catch(e) {}
 bot.sendMessage(chatId, "👋 Welcome to PURE AI Token!\n\nMine, Refer, Earn. Web3 Revolution!", {
   reply_markup: {
     inline_keyboard: [
-      [{ text: "🔥 ICO Presale PURE Own Chain", callback_data: "menu_presale" }],
+      [{ text: "🔥 ICO Presale PURE Own Chain", callback_data: "menu_presale", style: "success" }],
       [{ text: "⛏️ Mine", callback_data: "menu_mine" }, { text: "🎁 Daily", callback_data: "menu_daily" }],
       [{ text: "🛒 Buy", callback_data: "menu_buy" }, { text: "⏱️ Uptimer", callback_data: "menu_uptimer" }],
       [{ text: "🚀 Hosting", callback_data: "menu_hosting" }, { text: "💬 Support", callback_data: "menu_support" }],
