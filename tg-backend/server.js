@@ -71,6 +71,15 @@ bot.onText(/\/export/, async (msg) => {
   users.forEach(u => { csv += `${u.firstName || ""},${u.userId},${u.wallet},${u.balance}\n`; });
   await bot.sendMessage(msg.chat.id, csv);
 });
+bot.onText(/\/topref/, async (msg) => {
+  if (String(msg.from.id) !== String(ADMIN_ID)) return;
+  const users = await User.find().sort({ referrals: -1 }).limit(10);
+  let text = "🏆 Top Referrals\n\n";
+  users.forEach((u, i) => {
+    text += `${i + 1}. ${u.firstName} - ${u.referrals} refs\n`;
+  });
+  bot.sendMessage(msg.chat.id, text);
+});
 app.post('/api/save-name', async (req,res)=>{
   try{
     let user = await getUser(req.body.userId);
