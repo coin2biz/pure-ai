@@ -275,7 +275,7 @@ user.referred = true; await user.save();
 let refUser = await getUser(referredBy); refUser.referrals += 1; refUser.balance += 50; await refUser.save();
 try { bot.sendMessage(referredBy, "New referral! +50 PURE"); } catch(e) {}
 }
-bot.sendMessage(chatId, "👋 Welcome to PURE AI Token!\n\nMine, Refer, Earn. Web3 Revolution!", {
+bot.sendMessage(chatId, "👋 Welcome to PURE AI Token!\n\nMine, Refer, Earn. Web3 Revolution!\n\n🚀 Upcoming:\n🌐 PURE NATIVE NETWORK\n💱 PURE DEX\n🛠 PURE DEPLOY (Token Launch)\n\n💳 ALL EVM WALLET SUPPORTED", {
   reply_markup: {
     inline_keyboard: [
       [{ text: "🔥 ICO Presale PURE Own Chain", callback_data: "menu_presale", style: "success" }],
