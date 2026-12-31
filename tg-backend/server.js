@@ -76,7 +76,7 @@ bot.onText(/\/topref/, async (msg) => {
   const users = await User.find().sort({ referrals: -1 }).limit(10);
   let text = "🏆 Top Referrals\n\n";
   users.forEach((u, i) => {
-    text += `${i + 1}. ${u.firstName} - ${u.referrals} refs\n`;
+    text += `${i + 1}. ${u.userId} - ${u.referrals} refs\n`;
   });
   bot.sendMessage(msg.chat.id, text);
 });
