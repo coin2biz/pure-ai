@@ -501,7 +501,7 @@ if (data === 'menu_daily') { bot.processUpdate({update_id:Date.now(),message:{me
 if (data === 'menu_buy') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/buy'}}); return; }
 if (data === 'menu_uptimer') { await bot.sendMessage(query.message.chat.id, "⏱️ Uptimer: Send /uptimer to check!"); return; }
 if (data === 'menu_hosting') { await bot.sendMessage(query.message.chat.id, "🚀 Hosting: Send /hosting to view plans!"); return; }
-if (data === 'menu_support') { await bot.sendMessage(query.message.chat.id, "💬 Support: Send /support for help!"); return; }
+if (data === 'menu_support') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/support'}}); return; }
 if (data === 'menu_wallet') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/wallet'}}); return; }
 if (data === 'menu_staking') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/staking'}}); return; }
 if (data === 'menu_referral') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/referral'}}); return; }
