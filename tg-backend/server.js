@@ -263,7 +263,12 @@ pendingUserGets: { type: Number, default: 0 },
 presaleAmount: { type: Number, default: 0 },
 presalePure: { type: Number, default: 0 },
 presaleTxn: { type: String, default: "" },
-presaleStatus: { type: String, default: "" }
+presaleStatus: { type: String, default: "" },
+gramStakeAmount: { type: Number, default: 0 },
+gramStakeReturn: { type: Number, default: 0 },
+gramStakeEnd: { type: String, default: "" },
+gramStakeTxn: { type: String, default: "" },
+gramStakeStatus: { type: String, default: "" }
 });
 const User = mongoose.model('User', UserSchema);
 const uptimerPaymentWaiting = {};
