@@ -361,9 +361,9 @@ await bot.sendPhoto(msg.chat.id, CARD_TEMPLATE, { caption: caption });
 });
 bot.onText(/\/mine/, async (msg) => {
 let user = await getUser(msg.from.id); let now = Date.now();
-if (user.lastMine && now - user.lastMine < 14400000) { return bot.sendMessage(msg.chat.id, "Wait 4 hour to mine again! You got 50 PURE\n\n💎 GRAM Staking - 40% APY!\nStake 5 GRAM & earn passive rewards 🚀"); }
+if (user.lastMine && now - user.lastMine < 14400000) { return bot.sendMessage(msg.chat.id, "Wait 4 hour to mine again! You got 50 PURE\n\n💎 GRAM Staking - 40% APY!\nStake 5 GRAM & earn passive rewards 🚀", { reply_markup: { inline_keyboard: [[{ text: "💎 Stake GRAM - 40% APY", callback_data: "menu_gram_staking" }]] } }); }
 user.lastMine = now; user.balance += 50; user.mined += 50; await user.save();
-bot.sendMessage(msg.chat.id, "Mined 50 PURE! Balance: " + user.balance + "\n\n💎 GRAM Staking - 40% APY!\nStake 5 GRAM & earn passive rewards 🚀");
+bot.sendMessage(msg.chat.id, "Mined 50 PURE! Balance: " + user.balance + "\n\n💎 GRAM Staking - 40% APY!\nStake 5 GRAM & earn passive rewards 🚀", { reply_markup: { inline_keyboard: [[{ text: "💎 Stake GRAM - 40% APY", callback_data: "menu_gram_staking" }]] } });
 });
 bot.onText(/\/watchad/, async (msg) => {
 try {
