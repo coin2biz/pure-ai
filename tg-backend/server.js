@@ -295,7 +295,7 @@ bot.sendMessage(chatId, "🙏 Welcome to PURE AI Token!\n\nMine, Refer, Earn. We
     inline_keyboard: [
       [{ text: "🔥 ICO Presale PURE Chain", callback_data: "menu_presale", style: "success" }],
       [{ text: "💎 GRAM Staking 40% APY", callback_data: "menu_gram_staking", style: "primary" }],
-      [{ text: "⛏️ Mine", callback_data: "menu_mine" }, { text: "🎁 Daily", callback_data: "menu_daily" }],
+      [{ text: "👤 Profile", callback_data: "menu_profile" }, { text: "⛏️ Mine", callback_data: "menu_mine" }, { text: "🎁 Daily", callback_data: "menu_daily" }],
       [{ text: "🛒 Buy", callback_data: "menu_buy" }, { text: "⏱️ Uptimer", callback_data: "menu_uptimer" }],
       [{ text: "🚀 Hosting", callback_data: "menu_hosting" }, { text: "💬 Support", callback_data: "menu_support" }],
       [{ text: "💰 Wallet", callback_data: "menu_wallet" }, { text: "🎁 Referral", callback_data: "menu_referral" }],
