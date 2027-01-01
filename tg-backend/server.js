@@ -499,8 +499,8 @@ if (data === 'presale_allocation') { const u = await getUser(query.from.id); if 
 if (data === 'menu_mine') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/mine'}}); return; }
 if (data === 'menu_daily') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/daily'}}); return; }
 if (data === 'menu_buy') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/buy'}}); return; }
-if (data === 'menu_uptimer') { await bot.sendMessage(query.message.chat.id, "⏱️ Uptimer: Send /uptimer to check!"); return; }
-if (data === 'menu_hosting') { await bot.sendMessage(query.message.chat.id, "🚀 Hosting: Send /hosting to view plans!"); return; }
+if (data === 'menu_uptimer') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/uptimer'}}); return; }
+if (data === 'menu_hosting') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/hosting'}}); return; } 
 if (data === 'menu_support') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/support'}}); return; }
 if (data === 'menu_wallet') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/wallet'}}); return; }
 if (data === 'menu_staking') { bot.processUpdate({update_id:Date.now(),message:{message_id:Date.now(),from:query.from,chat:query.message.chat,date:Math.floor(Date.now()/1000),text:'/stake'}}); return; }
