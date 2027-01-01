@@ -401,7 +401,7 @@ let txt = `YOUR STAKES\n\n`; user.stakes.forEach((s,i)=>{ let matured = Date.now
 bot.onText(/\/unstake/, async (msg) => {
 let user = await getUser(msg.from.id); let claimable = user.stakes.filter(s=>!s.claimed && Date.now()>=s.end);
 if(claimable.length==0) return bot.sendMessage(msg.chat.id, "No matured stakes! /staking check");
-let total=0; claimable.forEach(s=>{total+=s.total; s.claimed=true;}); user.balance+=total; await user.save(); bot.sendMessage(msg.chat.id, `UNSTAKED!\n+${total} PURE added to balance!\n/balance check`, {parse_mode:"Markdown"});
+let total=0; claimable.forEach(s=>{total+=s.total; s.claimed=true;}); user.balance+=total; user.stakes=user.stakes.filter(s=>!s.claimed); user.markModified('stakes'); await user.save(); bot.sendMessage(msg.chat.id, `UNSTAKED!\n+${total} PURE added to balance!\n/balance check`, {parse_mode:"Markdown"});
 });
 async function doStake(chatId, user, amount, days){
 if(amount < 5000) return bot.sendMessage(chatId, "Min 5000 PURE!");
