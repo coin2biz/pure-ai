@@ -408,6 +408,7 @@ bot.sendMessage(chatId, `STAKED!\nAmount: ${amount}\nLock: ${days}D\nReward: ${r
 bot.on("message", async (msg) => {
 if (global.presaleState && global.presaleState[msg.from.id]) return;
 if(!msg.text || msg.text.startsWith("/")) return;
+if (gramPending[msg.from.id]) { const amt = gramPending[msg.from.id]; const txn = msg.text.trim(); delete gramPending[msg.from.id]; await bot.sendMessage(msg.chat.id, "⏳ Payment submitted!\n\nAdmin will verify your TXN ID and approve shortly."); await bot.sendMessage(ADMIN_ID, `💎 New GRAM Staking\n\nUser: @${msg.from.username || 'no_username'}\nUser ID: ${msg.from.id}\nAmount: ${amt} GRAM\nReturn: ${Number(amt) * 1.4} GRAM after 1 year\nTXN ID: ${txn}`, { reply_markup: { inline_keyboard: [[{ text: "✅ Approve", callback_data: `gram_approve_${msg.from.id}_${amt}`, style: "success" }, { text: "❌ Reject", callback_data: `gram_reject_${msg.from.id}_${amt}`, style: "danger" }]] } }); return; }
 if (uptimerWaitingTxn[msg.chat.id]) {
   const txn = msg.text.trim();
   delete uptimerWaitingTxn[msg.chat.id];
