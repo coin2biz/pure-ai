@@ -389,6 +389,12 @@ if(user.lastDaily){ let diff = now - new Date(user.lastDaily).getTime(); if(diff
 user.balance += 50; user.lastDaily = new Date(); await user.save(); bot.sendMessage(msg.chat.id, "DAILY BONUS CLAIMED! +50 PURE!\n\nNew Balance: " + user.balance + " PURE\nCome back tomorrow!");
 } catch(e){ console.log(e); }
 });
+bot.onText(/\/profile/, async (msg) => {
+let user = await getUser(msg.from.id);
+let username = msg.from.username ? '@' + msg.from.username : 'No username';
+let staked = (user.stakes || []).reduce((a,s) => a + (s.amount || 0), 0);
+bot.sendMessage(msg.chat.id, `👤 MY PROFILE\n\nUsername: ${username}\nID: ${msg.from.id}\n💰 Balance: ${user.balance || 0} PURE\n👥 Referrals: ${user.referrals || user.referralCount || 0}\n🔒 Staked: ${staked} PURE\n👛 Wallet: ${user.wallet || 'Not Connected'}\n🚀 Presale Investment: ${user.presaleInvestment || user.presale || 0} TON\n💎 Gram Investment: ${user.gramInvestment || user.gram || 0} TON (40% APY)`);
+});
 bot.onText(/\/stake/, async (msg) => {
 let user = await getUser(msg.from.id); let args = msg.text.split(" ");
 if(args.length >= 3){ let amt = parseInt(args[1]); let d = parseInt(args[2]); return doStake(msg.chat.id, user, amt, d); }
