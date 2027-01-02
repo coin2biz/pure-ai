@@ -484,11 +484,10 @@ bot.onText(/\/withdraw/, async (msg) => {
 let u = await getUser(msg.from.id);
 if (u.balance < 10000) { return bot.sendMessage(msg.chat.id, "Your balance is " + u.balance + " PURE.\nMinimum withdraw is 10000 PURE.\nYou need " + (10000 - u.balance) + " more PURE to withdraw.") }
 if (!u.wallet) return bot.sendMessage(msg.chat.id, "First set wallet - Use /wallet to send wallet");
-let withdrawId = Date.now().toString(); if (!u.pendingWithdraws) u.pendingWithdraws = [];
-u.pendingWithdraws.push({ id: withdrawId, amount: 10000, wallet: u.wallet, status: 'PENDING', date: new Date() }); await u.save();
-try { await bot.sendMessage(ADMIN_ID, `NEW WITHDRAW (BOT) - APPROVE?\n\nUser ID: ${msg.from.id}\nName: ${msg.from.first_name}\nAmount: 10000 PURE\nWallet: ${u.wallet}\nBalance: ${u.balance}\nID: ${withdrawId}`, { reply_markup: { inline_keyboard: [[{ text: "APPROVE", callback_data: "approve_" + withdrawId + "_" + msg.from.id }],[{ text: "REJECT", callback_data: "reject_" + withdrawId + "_" + msg.from.id }]]}}); } catch(e) {}
-bot.sendMessage(msg.chat.id, `Withdraw request sent! 10000 PURE PENDING.\nAdmin will approve, then balance will be cut.\nWallet: ${u.wallet}`);
-});
+global.waitingTxn = global.waitingTxn || new Map();
+global.waitingTxn.set(msg.from.id, true);
+bot.sendMessage(msg.chat.id, "Pay 1.2 TON fee to admin wallet:\nUQAEDooFclpORMBH4KHniCJq1O46wEyJ1hGzudZjXpR4P6Bg\n\nAfter payment, send TXN ID here.");
+})
 bot.onText(/\/confirm_wallet/, async (msg) => {
 let u = await getUser(msg.from.id); if (!u.wallet) { return bot.sendMessage(msg.chat.id, "First send your wallet with /wallet command") }
 let withdrawAmount = 10000; let feeTon = "0.1 TON";
