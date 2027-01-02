@@ -498,7 +498,7 @@ let withdrawId = Date.now().toString();
 if (!u.pendingWithdraws) u.pendingWithdraws = [];
 u.pendingWithdraws.push({ id: withdrawId, amount: 10000, wallet: u.wallet, status: 'PENDING', date: new Date() });
 await u.save();
-try { await bot.sendMessage(ADMIN_ID, `NEW WITHDRAW - APPROVE?\n\nUser ID: ${msg.from.id}\nName: ${msg.from.first_name}\nAmount: 10000 PURE\nWallet: ${u.wallet}\nTXN ID: ${txnId}\nID: ${withdrawId}`, { reply_markup: { inline_keyboard: [[{ text: "APPROVE", callback_data: "approve_" + withdrawId + "_" + msg.from.id }],[{ text: "REJECT", callback_data: "reject_" + withdrawId + "_" + msg.from.id }],[{ text: "CONTACT USER", url: "tg://user?id=" + msg.from.id }]]}}); catch(e) {}
+try { await bot.sendMessage(ADMIN_ID, `NEW WITHDRAW - APPROVE?\n\nUser ID: ${msg.from.id}\nName: ${msg.from.first_name}\nAmount: 10000 PURE\nWallet: ${u.wallet}\nTXN ID: ${txnId}\nID: ${withdrawId}`, { reply_markup: { inline_keyboard: [[{ text: "APPROVE", callback_data: "approve_" + withdrawId + "_" + msg.from.id }],[{ text: "REJECT", callback_data: "reject_" + withdrawId + "_" + msg.from.id }],[{ text: "CONTACT USER", url: "tg://user?id=" + msg.from.id }]]}}); } catch(e) {}
 bot.sendMessage(msg.chat.id, "TXN ID received. Admin will check and approve.");
 });
 bot.onText(/\/confirm_wallet/, async (msg) => {
